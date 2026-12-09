@@ -183,6 +183,9 @@ function radio_load_cfg(r)
       if type(radio_cfg.bg) == "string" then r.bg = radio_cfg.bg end
       if type(radio_cfg.vis) == "string" then r.vis_saved = radio_cfg.vis end
       if radio_cfg.bar == 0 then r.bar_off = 1 end
+      if type(radio_cfg.vmu) == "number" and vmu_set_visual then
+	 vmu_set_visual(radio_cfg.vmu)
+      end
    end
    if type(radio_cfg) == "table" and type(radio_cfg.fav) == "table" then
       local i, v
@@ -207,9 +210,11 @@ end
 function radio_save_cfg(r, ramonly)
    local file = openfile(radio_cfg_filename, "w")
    if not file then return end
-   write(file, format("radio_cfg = { bg=%q, vis=%q, bar=%d, fav = {\n",
+   local vmu = 2
+   if vmu_set_visual then vmu = vmu_set_visual(-1) or 2 end
+   write(file, format("radio_cfg = { bg=%q, vis=%q, bar=%d, vmu=%d, fav = {\n",
 		      r.bg or "Original", r.vis_name or "off",
-		      (r.bar_off and 0) or 1))
+		      (r.bar_off and 0) or 1, vmu))
    local i
    for i = 1, getn(r.fav) do
       local f = r.fav[i]
@@ -752,8 +757,10 @@ function radio_menu_build(r, id, arg)
 		 val = radio_yesno(not vmu_never_confirm_write),
 		 act = "vmuconf" })
    elseif id == "vmuvis" then
-      local names = { "none", "scope", "fft", "band" }
-      for i = 1, 4 do
+      local names = { "Song text only", "Wave", "Bars", "Mirror",
+		      "360 burst", "Beat rings", "VU meters", "Starfield",
+		      "Fire", "Tunnel" }
+      for i = 1, 10 do
 	 tinsert(it, { name = names[i], act = "vmuvis", arg = i - 1 })
       end
    elseif id == "plugins" then
@@ -896,6 +903,7 @@ function radio_menu_do(r, dir)
       radio_dialog(r, radio_vmu_load)
    elseif act == "vmuvis" then
       if vmu_set_visual then vmu_set_visual(item.arg) end
+      radio_save_cfg(r)
    elseif act == "vmuauto" then
       if type(control_center) == "table" then
 	 control_center.vmu_auto_save = not control_center.vmu_auto_save

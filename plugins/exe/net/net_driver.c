@@ -29,6 +29,8 @@ static int netinit;
 static int lwipinit;
 
 static int driver_shutdown(any_driver_t * d);
+void vmufx_hook(void);
+void vmufx_unhook(void);
 void chat_shutdown(void);
 
 
@@ -299,6 +301,7 @@ static int driver_init(any_driver_t *d)
 {
   printf("%s_driver_init ... \n", d->name);
   init = 0;
+  vmufx_hook();		/* DC99 : the VMU screen (vmufx.c) */
 
   return 0;
 
@@ -311,6 +314,7 @@ static int driver_init(any_driver_t *d)
 static int driver_shutdown(any_driver_t * d)
 {
   printf("%s_driver_shutdown ... \n", d->name);
+  vmufx_unhook();
   chat_shutdown();
 
   return 0;
