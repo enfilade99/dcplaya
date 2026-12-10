@@ -335,38 +335,62 @@ static void fx_mirror(void)
   }
 }
 
-/* 360 burst : 24 rays, mirrored so the bass points down and the highs up,
-   a round core that swells on the kick, a clear gap round it, and a dot
-   at each ray's recent peak that drifts back in */
-static float ray_peak[24];
+/* 360 burst : 24 arms joined by a web, like webbed feet. Each arm is a
+   slice of the music (mirrored : bass down, highs up). Between two arms the
+   edge sags in a little, the web is a light shade, the edge is solid. A
+   round core swells on the kick, with a clear ring round it, and a dot
+   marks each arm's recent peak. */
+#define ARMS 12
+static float ray_peak[ARMS];
 static void fx_burst(void)
 {
-  int k;
+  float rad[ARMS];
+  int k, x, y;
   float core = 2.2f + 2.2f * beat;
   float r0 = core + 2.0f;
-  float maxr = VH / 2.0f + 9;	/* rays may leave the screen at the sides */
+  float maxr = VH / 2.0f + 13;	/* arms may leave the screen */
   float spin = frame * 0.004f;
-  int x, y;
-  for (k = 0; k < 24; ++k) {
-    int band = k < 12 ? k : 23 - k;	/* mirror left/right */
-    float a = 1.5708f + (k + 0.5f) * (6.2832f / 24) + spin;
-    float v = smooth[band < 12 ? band : 11];
-    float r1 = r0 + 1 + v * (maxr - r0);
-    float c = cosf(a), s2 = sinf(a);
-    line(CX + c * r0, CY + s2 * r0, CX + c * r1, CY + s2 * r1);
-    if (r1 > ray_peak[k]) ray_peak[k] = r1;
-    else ray_peak[k] -= 0.25f;
-    if (ray_peak[k] > r1 + 1.5f)
-      pset((int) (CX + c * ray_peak[k] + 0.5f), (int) (CY + s2 * ray_peak[k] + 0.5f));
+  float a0 = 1.5708f + spin;	/* arm 0 points down */
+
+  for (k = 0; k < ARMS; ++k) {
+    int band = (k < ARMS / 2 ? k : ARMS - 1 - k) * 2;	/* 0..10 */
+    float v = sqrtf(smooth[band] * 0.6f + smooth[band + 1] * 0.4f);
+    rad[k] = r0 + 2.0f + v * (maxr - r0);
   }
-  /* round core, and an empty ring round it */
-  for (y = (int) (CY - r0 - 1); y <= (int) (CY + r0 + 1); ++y)
-    for (x = (int) (CX - r0 - 1); x <= (int) (CX + r0 + 1); ++x) {
-      float dx = x - CX, dy = y - CY, d = dx * dx + dy * dy;
-      if ((unsigned) x >= W || (unsigned) y >= H) continue;
-      if (d <= core * core) px[y][x] = 1;
-      else if (d < (r0 - 0.5f) * (r0 - 0.5f)) px[y][x] = 0;
+  for (y = VY0; y < H; ++y)
+    for (x = 0; x < W; ++x) {
+      float dx = x - CX, dy = y - CY;
+      float d = sqrtf(dx * dx + dy * dy), a, f, t, edge;
+      int i, j;
+      if (d <= core) { px[y][x] = 1; continue; }
+      if (d < r0) continue;	/* the clear ring */
+      a = atan2f(dy, dx) - a0;
+      while (a < 0) a += 6.2832f;
+      f = a * (ARMS / 6.2832f);
+      i = (int) f % ARMS;
+      j = (i + 1) % ARMS;
+      t = f - (int) f;
+      /* the web sags between two arms */
+      edge = rad[i] + (rad[j] - rad[i]) * t;
+      edge = r0 + (edge - r0) * (1.0f - 0.55f * sinf(t * 3.1416f));
+      if (d > edge) continue;
+      if (d > edge - 1.2f) px[y][x] = 1;	/* the edge */
+      else if (((x + y) & 1) && d > r0 + 1) px[y][x] = 1;	/* the web */
     }
+  /* the arms : solid lines from the ring to each tip */
+  for (k = 0; k < ARMS; ++k) {
+    float a = a0 + k * (6.2832f / ARMS);
+    line(CX + cosf(a) * r0, CY + sinf(a) * r0,
+	 CX + cosf(a) * rad[k], CY + sinf(a) * rad[k]);
+  }
+  for (k = 0; k < ARMS; ++k) {
+    float a = a0 + k * (6.2832f / ARMS);
+    if (rad[k] > ray_peak[k]) ray_peak[k] = rad[k];
+    else ray_peak[k] -= 0.25f;
+    if (ray_peak[k] > rad[k] + 1.5f)
+      pset((int) (CX + cosf(a) * ray_peak[k] + 0.5f),
+	   (int) (CY + sinf(a) * ray_peak[k] + 0.5f));
+  }
 }
 
 static float ring_r[4] = { 99, 99, 99, 99 };
