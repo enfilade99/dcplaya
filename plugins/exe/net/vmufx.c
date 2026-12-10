@@ -31,8 +31,8 @@ extern void icache_flush_range(uint32 start, uint32 count);
 enum {
   /* 0..2 keep the old numbers : none, scope (wave), fft (bars) */
   FX_NONE, FX_WAVE, FX_BARS, FX_MIRROR, FX_BURST, FX_RINGS, FX_STARS,
-  FX_FIRE, FX_WATERFALL, FX_RIDGES, FX_BLOBS, FX_PLASMA, FX_SCOPE,
-  FX_FIREWORKS, FX_RAIN, FX_CITY, FX_COUNT
+  FX_FIRE, FX_BOT, FX_RIDGES, FX_BLOBS, FX_SURF, FX_SCOPE,
+  FX_FIREWORKS, FX_CUBE, FX_CITY, FX_COUNT
 };
 
 static uint8 px[H][W];		/* 1 = pixel on */
@@ -470,25 +470,6 @@ static void tables(void)
   for (i = 0; i < 256; ++i) sintab[i] = sinf(i * 6.2832f / 256);
 }
 
-/* waterfall : the music's history flows down, loud = dark */
-static float fall[H][W];
-static void fx_waterfall(void)
-{
-  int x, y;
-  if (frame & 1) {
-    memmove(fall[VY0 + 1], fall[VY0], sizeof(fall[0]) * (H - VY0 - 1));
-    for (x = 0; x < W; ++x) {
-      float f = x * 15.0f / (W - 1);
-      int i = (int) f;
-      float t = f - i;
-      fall[VY0][x] = level[i] * (1 - t) + level[i < 15 ? i + 1 : 15] * t;
-    }
-  }
-  for (y = VY0; y < H; ++y)
-    for (x = 0; x < W; ++x)
-      if (dith(fall[y][x] * (1.15f - (y - VY0) * 0.025f), x, y)) px[y][x] = 1;
-}
-
 /* ridge lines : the last moments as mountain ranges coming towards you */
 static float ridge[8][24];
 static void fx_ridges(void)
@@ -535,21 +516,6 @@ static void fx_blobs(void)
     }
 }
 
-/* plasma : flowing liquid shapes, faster with the music */
-static int plasma_t;
-static void fx_plasma(void)
-{
-  int x, y;
-  plasma_t += 1 + (int) (4 * beat + 2 * smooth[2]);
-  for (y = VY0; y < H; ++y)
-    for (x = 0; x < W; ++x) {
-      int t = plasma_t;
-      float v = vsin(x * 9 + t) + vsin(y * 12 - t / 2 + 40) +
-	vsin((x + y) * 6 + t / 3) + vsin(x * 4 - y * 7 - t);
-      if (dith((v + 4) / 8, x, y)) px[y][x] = 1;
-    }
-}
-
 /* vector scope : the sound drawn against itself, an old-school figure */
 static void fx_scope(void)
 {
@@ -590,22 +556,104 @@ static void fx_fireworks(void)
   for (k = 0; k < W; ++k) pset(k, H - 1);
 }
 
-/* digital rain : streams that rush on the beat */
-static float drop[16];
-static void fx_rain(void)
+/* Playa-Bot : a little boombox that dances, speakers pump on the bass */
+static const char *bot[11] = {
+  "..##########..",
+  ".#..........#.",
+  "#..###..###..#",
+  "#.#...##...#.#",
+  "#.#...##...#.#",
+  "#.#...##...#.#",
+  "#..###..###..#",
+  ".#..........#.",
+  "..##########..",
+  "....#....#....",
+  "...##....##...",
+};
+static void fx_bot(void)
 {
-  int i, j;
-  for (i = 0; i < 16; ++i) {
-    float sp = 0.25f + 0.15f * (i % 3) + 1.2f * beat + level[i] * 0.6f;
-    drop[i] += sp;
-    if (drop[i] > H + 12) drop[i] = VY0 - (rand() % 10);
-    for (j = 0; j < 9; ++j) {
-      int y = (int) drop[i] - j * 2;
-      if (y < VY0 || y >= H) continue;
-      if (j == 0) { pset(i * 3, y); pset(i * 3 + 1, y); }
-      else if (((i * 7 + j * 3 + (frame >> 2)) % 5) != 0) pset(i * 3, y);
+  int r, c, i;
+  int hop = (int) (4 * beat);
+  int lean = (int) (2 * vsin(frame * 3));
+  int x0 = 17 + lean, y0 = H - 13 - hop;
+  int pump = smooth[0] + smooth[1] > 0.9f;
+  for (r = 0; r < 11; ++r)
+    for (c = 0; c < 14; ++c) {
+      char ch = bot[r][c];
+      if (r >= 9) {	/* legs swap every few frames */
+	int legs = (frame >> 3) & 1;
+	ch = bot[r][legs ? 13 - c : c];
+      }
+      if (ch == '#') pset(x0 + c, y0 + r);
     }
+  /* speaker centres : big on the bass */
+  for (i = 0; i < 2; ++i) {
+    int cx = x0 + 4 + i * 5, cy = y0 + 4;
+    pset(cx, cy);
+    if (pump) { pset(cx - 1, cy); pset(cx + 1, cy); pset(cx, cy - 1); pset(cx, cy + 1); }
   }
+  for (c = 0; c < W; ++c) pset(c, H - 1);
+  /* music notes float up */
+  for (i = 0; i < 3; ++i) {
+    int nx = (x0 + 15 + i * 11 + frame / 2) % W;
+    int ny = VY0 + 2 + ((frame / 3 + i * 7) % 10);
+    rect(nx, ny, nx + 1, ny + 3); rect(nx + 1, ny, nx + 3, ny + 1);
+    pset(nx - 1, ny + 3);
+  }
+}
+
+/* surf the bars : a little rider bounces along the spectrum */
+static float surf_x = 2, surf_y = 0, surf_v = 0;
+static void fx_surf(void)
+{
+  int i, h[12], top, x, y;
+  for (i = 0; i < 12; ++i) {
+    h[i] = 2 + (int) (smooth[i] * (VH - 8));
+    rect(i * 4, H - h[i], i * 4 + 3, H);
+  }
+  surf_x += 0.6f;
+  if (surf_x > W - 4) surf_x = 0;
+  i = (int) (surf_x + 1.5f) / 4;
+  if (i > 11) i = 11;
+  top = H - h[i];
+  surf_v += 0.35f;
+  surf_y += surf_v;
+  if (surf_y > top - 4) {	/* landed : the beat throws it up */
+    surf_y = top - 4;
+    surf_v = -(1.2f + 3.2f * beat + 1.5f * smooth[i]);
+  }
+  if (surf_y < VY0) { surf_y = VY0; surf_v = 0; }
+  x = (int) surf_x; y = (int) surf_y;
+  rect(x, y, x + 3, y + 3);
+  px[y + 1][x + 1] = 0;	/* a window */
+  if (surf_v < -1) { pset(x - 1, y + 3); pset(x - 2, y + 4); }	/* trail */
+}
+
+/* 3D cube : spins, grows on every kick */
+static void fx_cube(void)
+{
+  float P[8][2];
+  int i, j;
+  float ax = frame * 0.035f, ay = frame * 0.05f;
+  float s = 3.6f + 1.8f * beat + 1.0f * smooth[1];
+  float ca = cosf(ax), sa = sinf(ax), cb = cosf(ay), sb = sinf(ay);
+  for (i = 0; i < 8; ++i) {
+    float x = (i & 1) ? 1 : -1, y = (i & 2) ? 1 : -1, z = (i & 4) ? 1 : -1;
+    float y2 = y * ca - z * sa, z2 = y * sa + z * ca;
+    float x3 = x * cb + z2 * sb, z3 = -x * sb + z2 * cb;
+    float f = 3.2f / (z3 + 4.5f);
+    P[i][0] = CX + x3 * s * f * 1.25f;
+    P[i][1] = CY + y2 * s * f * 1.25f;
+  }
+  for (i = 0; i < 8; ++i)
+    for (j = i + 1; j < 8; ++j) {
+      int d = i ^ j;
+      if (d == 1 || d == 2 || d == 4) line(P[i][0], P[i][1], P[j][0], P[j][1]);
+    }
+  /* corner dots blink on the beat */
+  if (beat > 0.5f)
+    for (i = 0; i < 8; ++i)
+      rect((int) P[i][0] - 1, (int) P[i][1] - 1, (int) P[i][0] + 1, (int) P[i][1] + 1);
 }
 
 /* night city : buildings rise with the music, windows flicker on beats */
@@ -656,13 +704,13 @@ static void vmufx_update(void)
     case FX_RINGS: fx_rings(); break;
     case FX_STARS: fx_stars(); break;
     case FX_FIRE: fx_fire(); break;
-    case FX_WATERFALL: fx_waterfall(); break;
+    case FX_BOT: fx_bot(); break;
     case FX_RIDGES: fx_ridges(); break;
     case FX_BLOBS: fx_blobs(); break;
-    case FX_PLASMA: fx_plasma(); break;
+    case FX_SURF: fx_surf(); break;
     case FX_SCOPE: fx_scope(); break;
     case FX_FIREWORKS: fx_fireworks(); break;
-    case FX_RAIN: fx_rain(); break;
+    case FX_CUBE: fx_cube(); break;
     case FX_CITY: fx_city(); break;
     default: fx_bars(); break;
     }

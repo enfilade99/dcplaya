@@ -209,8 +209,8 @@ end
 -- next save)
 radio_vmu_names = { "Song text only", "Wave", "Bars", "Mirror",
 		    "360 burst", "Beat rings", "Starfield", "Fire",
-		    "Waterfall", "Ridge lines", "Metaballs", "Plasma",
-		    "Vector scope", "Fireworks", "Digital rain", "Night city" }
+		    "Playa-Bot", "Ridge lines", "Metaballs", "Surf the bars",
+		    "Vector scope", "Fireworks", "3D cube", "Night city" }
 
 function radio_save_cfg(r, ramonly)
    local file = openfile(radio_cfg_filename, "w")
