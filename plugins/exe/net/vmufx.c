@@ -629,31 +629,31 @@ static void fx_surf(void)
   if (surf_v < -1) { pset(x - 1, y + 3); pset(x - 2, y + 4); }	/* trail */
 }
 
-/* 3D cube : spins, grows on every kick */
+/* 3D cube : spins in perspective (like the first mock-up), sized to
+   fill the picture area at rest and grow to the very edge on a kick */
 static void fx_cube(void)
 {
-  float P[8][2];
+  float P[8][2], my = 0.01f, k;
   int i, j;
-  float ax = frame * 0.035f, ay = frame * 0.05f;
-  float s = 3.6f + 1.8f * beat + 1.0f * smooth[1];
+  float ax = frame * 0.035f, ay = frame * 0.055f;
   float ca = cosf(ax), sa = sinf(ax), cb = cosf(ay), sb = sinf(ay);
   for (i = 0; i < 8; ++i) {
     float x = (i & 1) ? 1 : -1, y = (i & 2) ? 1 : -1, z = (i & 4) ? 1 : -1;
     float y2 = y * ca - z * sa, z2 = y * sa + z * ca;
     float x3 = x * cb + z2 * sb, z3 = -x * sb + z2 * cb;
-    float f = 3.2f / (z3 + 4.5f);
-    P[i][0] = CX + x3 * s * f * 1.25f;
-    P[i][1] = CY + y2 * s * f * 1.25f;
+    float f = 3.0f / (z3 + 4.0f);
+    P[i][0] = x3 * f * 1.25f;	/* wider than tall, like the screen */
+    P[i][1] = y2 * f;
+    if (fabsf(P[i][1]) > my) my = fabsf(P[i][1]);
   }
+  /* fit : 3/4 of the height at rest, the full height on the kick */
+  k = ((VH / 2.0f - 0.5f) * (0.75f + 0.25f * beat)) / my;
+  for (i = 0; i < 8; ++i) { P[i][0] = CX + P[i][0] * k; P[i][1] = CY + P[i][1] * k; }
   for (i = 0; i < 8; ++i)
     for (j = i + 1; j < 8; ++j) {
       int d = i ^ j;
       if (d == 1 || d == 2 || d == 4) line(P[i][0], P[i][1], P[j][0], P[j][1]);
     }
-  /* corner dots blink on the beat */
-  if (beat > 0.5f)
-    for (i = 0; i < 8; ++i)
-      rect((int) P[i][0] - 1, (int) P[i][1] - 1, (int) P[i][0] + 1, (int) P[i][1] + 1);
 }
 
 /* night city : buildings rise with the music, windows flicker on beats */
