@@ -30,14 +30,15 @@ extern void icache_flush_range(uint32 start, uint32 count);
 
 enum {
   /* 0..2 keep the old numbers : none, scope (wave), fft (bars) */
-  FX_NONE, FX_WAVE, FX_BARS, FX_MIRROR, FX_BURST, FX_RINGS, FX_VU,
-  FX_STARS, FX_FIRE, FX_TUNNEL, FX_COUNT
+  FX_NONE, FX_WAVE, FX_BARS, FX_MIRROR, FX_BURST, FX_RINGS, FX_STARS,
+  FX_FIRE, FX_WATERFALL, FX_RIDGES, FX_BLOBS, FX_PLASMA, FX_SCOPE,
+  FX_FIREWORKS, FX_RAIN, FX_CITY, FX_COUNT
 };
 
 static uint8 px[H][W];		/* 1 = pixel on */
 static uint8 lcd[H * W / 8];
 static fftbands_t *bands16;
-static float gain = 1.0f, bassavg, peak[16], level[16];
+static float gain = 1.0f, bassavg, peak[16], level[16], smooth[16];
 static int frame;
 
 /* ------------------------------------------------------------------ */
@@ -294,6 +295,9 @@ static void read_music(void)
   for (i = 0; i < 16; ++i) {
     level[i] *= gain;
     if (level[i] > 1) level[i] = 1;
+    /* smooth : quick to rise, slow to fall (for shapes that breathe) */
+    if (level[i] > smooth[i]) smooth[i] += (level[i] - smooth[i]) * 0.6f;
+    else smooth[i] += (level[i] - smooth[i]) * 0.12f;
     if (level[i] > peak[i]) peak[i] = level[i];
     else peak[i] -= 0.02f;
     if (peak[i] < 0) peak[i] = 0;
@@ -331,18 +335,38 @@ static void fx_mirror(void)
   }
 }
 
+/* 360 burst : 24 rays, mirrored so the bass points down and the highs up,
+   a round core that swells on the kick, a clear gap round it, and a dot
+   at each ray's recent peak that drifts back in */
+static float ray_peak[24];
 static void fx_burst(void)
 {
   int k;
-  float r0 = 2 + 2 * beat, rr = 1 + 2 * beat;
-  for (k = 0; k < 32; ++k) {
-    float a = k * (6.2832f / 32) + frame * 0.03f;
-    float v = level[k < 16 ? k : 31 - k];
-    float r1 = r0 + 2 + v * (VH / 2.0f + 6);
-    line(CX + cosf(a) * r0 * 1.3f, CY + sinf(a) * r0,
-	 CX + cosf(a) * r1 * 1.3f, CY + sinf(a) * r1);
+  float core = 2.2f + 2.2f * beat;
+  float r0 = core + 2.0f;
+  float maxr = VH / 2.0f + 9;	/* rays may leave the screen at the sides */
+  float spin = frame * 0.004f;
+  int x, y;
+  for (k = 0; k < 24; ++k) {
+    int band = k < 12 ? k : 23 - k;	/* mirror left/right */
+    float a = 1.5708f + (k + 0.5f) * (6.2832f / 24) + spin;
+    float v = smooth[band < 12 ? band : 11];
+    float r1 = r0 + 1 + v * (maxr - r0);
+    float c = cosf(a), s2 = sinf(a);
+    line(CX + c * r0, CY + s2 * r0, CX + c * r1, CY + s2 * r1);
+    if (r1 > ray_peak[k]) ray_peak[k] = r1;
+    else ray_peak[k] -= 0.25f;
+    if (ray_peak[k] > r1 + 1.5f)
+      pset((int) (CX + c * ray_peak[k] + 0.5f), (int) (CY + s2 * ray_peak[k] + 0.5f));
   }
-  rect((int) (CX - rr), (int) (CY - rr), (int) (CX + rr + 1), (int) (CY + rr + 1));
+  /* round core, and an empty ring round it */
+  for (y = (int) (CY - r0 - 1); y <= (int) (CY + r0 + 1); ++y)
+    for (x = (int) (CX - r0 - 1); x <= (int) (CX + r0 + 1); ++x) {
+      float dx = x - CX, dy = y - CY, d = dx * dx + dy * dy;
+      if ((unsigned) x >= W || (unsigned) y >= H) continue;
+      if (d <= core * core) px[y][x] = 1;
+      else if (d < (r0 - 0.5f) * (r0 - 0.5f)) px[y][x] = 0;
+    }
 }
 
 static float ring_r[4] = { 99, 99, 99, 99 };
@@ -376,23 +400,6 @@ static void fx_wave(void)
   }
 }
 
-static void fx_vu(void)
-{
-  float lo = (level[0] + level[1] + level[2] + level[3]) / 4;
-  float hi = (level[8] + level[9] + level[10] + level[11]) / 4;
-  static float plo, phi;
-  int x, n;
-  if (lo > plo) plo = lo; else plo -= 0.01f;
-  if (hi > phi) phi = hi; else phi -= 0.01f;
-  putc3(0, VY0 + 3, 'L'); putc3(0, VY0 + 15, 'H');
-  n = (int) (lo * 42);
-  for (x = 0; x < n; x += 2) rect(5 + x, VY0 + 1, 6 + x, VY0 + 10);
-  rect(5 + (int) (plo * 42), VY0 + 1, 6 + (int) (plo * 42), VY0 + 10);
-  n = (int) (hi * 42);
-  for (x = 0; x < n; x += 2) rect(5 + x, VY0 + 13, 6 + x, VY0 + 22);
-  rect(5 + (int) (phi * 42), VY0 + 13, 6 + (int) (phi * 42), VY0 + 22);
-}
-
 static float star[40][3];
 static void fx_stars(void)
 {
@@ -419,26 +426,188 @@ static void fx_fire(void)
   int x, y;
   float bass = (level[0] + level[1]) / 2;
   for (x = 0; x < W; ++x)
-    heat[H + 1][x] = heat[H][x] = (rand() & 255) / 255.0f * (0.6f + bass);
+    heat[H + 1][x] = heat[H][x] = (rand() & 255) / 255.0f * (0.55f + 0.5f * bass);
   for (y = VY0; y < H; ++y)
     for (x = 0; x < W; ++x) {
       float s = (heat[y + 1][x] + heat[y + 1][(x + W - 1) % W] +
-		 heat[y + 1][(x + 1) % W] + heat[y + 2][x]) / 4.0f - 0.015f;
+		 heat[y + 1][(x + 1) % W] + heat[y + 2][x]) / 4.0f - 0.02f;
       heat[y][x] = s < 0 ? 0 : s;
       if (dith(s * 1.6f, x, y)) px[y][x] = 1;
     }
 }
 
-static void fx_tunnel(void)
+/* fast sine : 256 steps per turn */
+static float sintab[256];
+static float vsin(int i) { return sintab[i & 255]; }
+static void tables(void)
 {
-  int k;
-  for (k = 0; k < 6; ++k) {
-    float z = fmodf(k * 4 - frame * 0.5f, 24.0f) + 0.6f;
-    float s = 30 / z, w = s * 1.5f * (1 + 0.15f * beat), h = s * 0.8f;
-    float cx = CX + 3 * sinf(frame * 0.07f + z * 0.1f);
-    float cy = CY + 2 * cosf(frame * 0.05f + z * 0.1f);
-    line(cx - w, cy - h, cx + w, cy - h); line(cx - w, cy + h, cx + w, cy + h);
-    line(cx - w, cy - h, cx - w, cy + h); line(cx + w, cy - h, cx + w, cy + h);
+  int i;
+  if (sintab[64] > 0.5f) return;
+  for (i = 0; i < 256; ++i) sintab[i] = sinf(i * 6.2832f / 256);
+}
+
+/* waterfall : the music's history flows down, loud = dark */
+static float fall[H][W];
+static void fx_waterfall(void)
+{
+  int x, y;
+  if (frame & 1) {
+    memmove(fall[VY0 + 1], fall[VY0], sizeof(fall[0]) * (H - VY0 - 1));
+    for (x = 0; x < W; ++x) {
+      float f = x * 15.0f / (W - 1);
+      int i = (int) f;
+      float t = f - i;
+      fall[VY0][x] = level[i] * (1 - t) + level[i < 15 ? i + 1 : 15] * t;
+    }
+  }
+  for (y = VY0; y < H; ++y)
+    for (x = 0; x < W; ++x)
+      if (dith(fall[y][x] * (1.15f - (y - VY0) * 0.025f), x, y)) px[y][x] = 1;
+}
+
+/* ridge lines : the last moments as mountain ranges coming towards you */
+static float ridge[8][24];
+static void fx_ridges(void)
+{
+  int k, x, i;
+  if ((frame % 3) == 0) {
+    memmove(ridge[1], ridge[0], sizeof(ridge[0]) * 7);
+    for (i = 0; i < 24; ++i) ridge[0][i] = smooth[i * 11 / 23];
+  }
+  for (k = 7; k >= 0; --k) {	/* back to front */
+    int base = VY0 + 4 + (7 - k) * 3;
+    for (x = 0; x < W; ++x) {
+      float e = 1.0f - ((x - 23.5f) * (x - 23.5f)) / 600.0f;
+      int i = x / 2, y, top;
+      if (e < 0.05f) e = 0.05f;
+      top = base - (int) (ridge[k][i] * 14 * e);
+      if (top < VY0) top = VY0;
+      for (y = top + 1; y <= base && y < H; ++y) px[y][x] = 0;	/* hide behind */
+      pset(x, top);
+    }
+  }
+}
+
+/* metaballs : liquid blobs, the bass makes them swell */
+static void fx_blobs(void)
+{
+  int x, y, b;
+  float bx[3], by[3], br[3];
+  for (b = 0; b < 3; ++b) {
+    int t = frame * (b + 2) + b * 80;
+    bx[b] = CX + 15 * vsin(t / 3) ;
+    by[b] = CY + 8 * vsin(t / 2 + 64);
+    br[b] = 3.5f + 2.5f * smooth[b * 4] + 2 * beat;
+  }
+  for (y = VY0; y < H; ++y)
+    for (x = 0; x < W; ++x) {
+      float v = 0;
+      for (b = 0; b < 3; ++b) {
+	float dx = x - bx[b], dy = (y - by[b]) * 1.2f;
+	v += br[b] * br[b] / (dx * dx + dy * dy + 0.5f);
+      }
+      if (v > 1.0f) px[y][x] = 1;
+      else if (v > 0.55f && dith((v - 0.55f) / 0.45f, x, y)) px[y][x] = 1;
+    }
+}
+
+/* plasma : flowing liquid shapes, faster with the music */
+static int plasma_t;
+static void fx_plasma(void)
+{
+  int x, y;
+  plasma_t += 1 + (int) (4 * beat + 2 * smooth[2]);
+  for (y = VY0; y < H; ++y)
+    for (x = 0; x < W; ++x) {
+      int t = plasma_t;
+      float v = vsin(x * 9 + t) + vsin(y * 12 - t / 2 + 40) +
+	vsin((x + y) * 6 + t / 3) + vsin(x * 4 - y * 7 - t);
+      if (dith((v + 4) / 8, x, y)) px[y][x] = 1;
+    }
+}
+
+/* vector scope : the sound drawn against itself, an old-school figure */
+static void fx_scope(void)
+{
+  short spl[96];
+  int i;
+  float sc = (VH / 2.0f - 1) / 32768.0f * 1.6f;
+  fft_fill_pcm(spl, 96);
+  for (i = 0; i < 80; ++i) {
+    float x0 = CX + spl[i] * sc * 1.5f, y0 = CY + spl[i + 12] * sc;
+    float x1 = CX + spl[i + 1] * sc * 1.5f, y1 = CY + spl[i + 13] * sc;
+    if (y0 < VY0) y0 = VY0; if (y1 < VY0) y1 = VY0;
+    line(x0, y0, x1, y1);
+  }
+}
+
+/* fireworks : a burst on every kick */
+static float spark[64][5];	/* x, y, dx, dy, life */
+static void fx_fireworks(void)
+{
+  int i, k;
+  if (beat > 0.99f) {
+    float cx = 8 + (rand() % 32), cy = VY0 + 3 + (rand() % 9);
+    for (k = 0, i = 0; i < 64 && k < 20; ++i)
+      if (spark[i][4] <= 0) {
+	float a = k * (6.2832f / 20), sp = 0.7f + (rand() & 63) / 100.0f;
+	spark[i][0] = cx; spark[i][1] = cy;
+	spark[i][2] = cosf(a) * sp; spark[i][3] = sinf(a) * sp * 0.8f;
+	spark[i][4] = 14 + (rand() & 7);
+	++k;
+      }
+  }
+  for (i = 0; i < 64; ++i) {
+    float *p = spark[i];
+    if (p[4] <= 0) continue;
+    p[0] += p[2]; p[1] += p[3]; p[3] += 0.05f; p[2] *= 0.97f; p[4] -= 1;
+    if (p[4] > 4 || ((int) p[4] + frame) & 1) pset((int) p[0], (int) p[1]);
+  }
+  for (k = 0; k < W; ++k) pset(k, H - 1);
+}
+
+/* digital rain : streams that rush on the beat */
+static float drop[16];
+static void fx_rain(void)
+{
+  int i, j;
+  for (i = 0; i < 16; ++i) {
+    float sp = 0.25f + 0.15f * (i % 3) + 1.2f * beat + level[i] * 0.6f;
+    drop[i] += sp;
+    if (drop[i] > H + 12) drop[i] = VY0 - (rand() % 10);
+    for (j = 0; j < 9; ++j) {
+      int y = (int) drop[i] - j * 2;
+      if (y < VY0 || y >= H) continue;
+      if (j == 0) { pset(i * 3, y); pset(i * 3 + 1, y); }
+      else if (((i * 7 + j * 3 + (frame >> 2)) % 5) != 0) pset(i * 3, y);
+    }
+  }
+}
+
+/* night city : buildings rise with the music, windows flicker on beats */
+static void fx_city(void)
+{
+  int b, x, y;
+  static const uint8 wide[8] = { 6, 5, 7, 5, 6, 6, 7, 6 };
+  /* stars and moon */
+  for (b = 0; b < 10; ++b)
+    if (((frame >> 3) + b) % 7) pset((b * 13 + 5) % W, VY0 + (b * 5) % 7);
+  for (y = 0; y < 4; ++y)
+    for (x = 0; x < 4; ++x)
+      if ((x - 1.5f) * (x - 1.5f) + (y - 1.5f) * (y - 1.5f) < 4)
+	pset(40 + x, VY0 + y);
+  x = 0;
+  for (b = 0; b < 8 && x < W; ++b) {
+    int w = wide[b], top = H - 8 - (int) (smooth[b * 2] * (VH - 10)) - (b * 3) % 5;
+    for (y = top; y < H; ++y) { pset(x, y); pset(x + w - 1, y); }
+    for (y = x; y < x + w; ++y) pset(y, top);
+    for (y = top + 2; y < H - 1; y += 3)
+      for (int wx = x + 2; wx < x + w - 2; wx += 2) {
+	int on = ((wx * 7 + y * 3 + b) % 5) < 2;
+	if (beat > 0.6f && ((wx + y + frame) % 3) == 0) on = !on;
+	if (on) pset(wx, y);
+      }
+    x += w;
   }
 }
 
@@ -450,20 +619,27 @@ static void vmufx_update(void)
   int y;
 
   ++frame;
+  tables();
   memset(px, 0, sizeof(px));
   if ((frame & 15) == 1) make_text();
   if (fx != FX_NONE) {
     read_music();
     switch (fx) {
+    case FX_WAVE: fx_wave(); break;
     case FX_BARS: fx_bars(); break;
     case FX_MIRROR: fx_mirror(); break;
     case FX_BURST: fx_burst(); break;
     case FX_RINGS: fx_rings(); break;
-    case FX_WAVE: fx_wave(); break;
-    case FX_VU: fx_vu(); break;
     case FX_STARS: fx_stars(); break;
     case FX_FIRE: fx_fire(); break;
-    case FX_TUNNEL: fx_tunnel(); break;
+    case FX_WATERFALL: fx_waterfall(); break;
+    case FX_RIDGES: fx_ridges(); break;
+    case FX_BLOBS: fx_blobs(); break;
+    case FX_PLASMA: fx_plasma(); break;
+    case FX_SCOPE: fx_scope(); break;
+    case FX_FIREWORKS: fx_fireworks(); break;
+    case FX_RAIN: fx_rain(); break;
+    case FX_CITY: fx_city(); break;
     default: fx_bars(); break;
     }
     /* keep the text readable : clear what a picture drew over it */

@@ -207,6 +207,11 @@ end
 
 -- ramonly : only the file in memory (the memory card gets it with the
 -- next save)
+radio_vmu_names = { "Song text only", "Wave", "Bars", "Mirror",
+		    "360 burst", "Beat rings", "Starfield", "Fire",
+		    "Waterfall", "Ridge lines", "Metaballs", "Plasma",
+		    "Vector scope", "Fireworks", "Digital rain", "Night city" }
+
 function radio_save_cfg(r, ramonly)
    local file = openfile(radio_cfg_filename, "w")
    if not file then return end
@@ -715,6 +720,9 @@ function radio_menu_build(r, id, arg)
 		 sub = "bg" })
       tinsert(it, { name = "Visualizer", val = r.vis_name or "off",
 		 sub = "vis" })
+      local vcur = (vmu_set_visual and vmu_set_visual(-1)) or 2
+      tinsert(it, { name = "VMU screen",
+		 val = radio_vmu_names[vcur + 1] or "Bars", sub = "vmuvis" })
       tinsert(it, { name = "Volume", val = "< " .. vol .. " >",
 		 act = "vol" })
       if dash_menu_items then
@@ -746,7 +754,6 @@ function radio_menu_build(r, id, arg)
       tinsert(it, { name = "Save now", act = "vmusave" })
       tinsert(it, { name = "Save as ...", act = "vmusaveas" })
       tinsert(it, { name = "Load", act = "vmuload" })
-      tinsert(it, { name = "Picture on its screen", sub = "vmuvis" })
       tinsert(it, { name = "Save by itself",
 		 val = radio_yesno(type(cc) == "table" and cc.vmu_auto_save),
 		 act = "vmuauto" })
@@ -757,11 +764,11 @@ function radio_menu_build(r, id, arg)
 		 val = radio_yesno(not vmu_never_confirm_write),
 		 act = "vmuconf" })
    elseif id == "vmuvis" then
-      local names = { "Song text only", "Wave", "Bars", "Mirror",
-		      "360 burst", "Beat rings", "VU meters", "Starfield",
-		      "Fire", "Tunnel" }
-      for i = 1, 10 do
-	 tinsert(it, { name = names[i], act = "vmuvis", arg = i - 1 })
+      local names = radio_vmu_names
+      local cur = (vmu_set_visual and vmu_set_visual(-1)) or 2
+      for i = 1, getn(names) do
+	 tinsert(it, { name = names[i], act = "vmuvis", arg = i - 1,
+		    on = (cur == i - 1) })
       end
    elseif id == "plugins" then
       tinsert(it, { name = "About the plugins", act = "plughelp" })
@@ -805,7 +812,7 @@ end
 
 radio_menu_titles = {
    root = "MENU", bg = "BACKGROUND", vis = "VISUALIZER", vmu = "MEMORY CARD",
-   vmuvis = "PICTURE ON ITS SCREEN", plugins = "PLUGINS",
+   vmuvis = "VMU SCREEN", plugins = "PLUGINS",
    plugtype = "PLUGINS", kbd = "KEYBOARD ON SCREEN",
    chathue = "NAME COLOUR IN THE CHAT", dash = "DASHBOARD",
 }
