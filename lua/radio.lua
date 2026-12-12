@@ -1343,6 +1343,140 @@ function radio_draw_browse(r)
 		    })
 end
 
+
+-- ----------------------------------------------------------------------
+-- keyboard shortcuts. F keys work everywhere ; single letters only on the
+-- home screen (elsewhere letters type : chat, search, the city).
+-- ----------------------------------------------------------------------
+
+function radio_toast(r, msg)
+   r.toast, r.toast_t = msg, 2
+   r.dirty = 1
+end
+
+-- the next or previous station / file in the list it was played from
+function radio_step(r, d)
+   if not r.queue or not r.qpos then
+      radio_toast(r, "Play something first")
+      return
+   end
+   local n = getn(r.queue)
+   local i = r.qpos + d
+   while i >= 1 and i <= n do
+      local it = r.queue[i]
+      if it and it.url then
+	 radio_play_item(r, it, r.queue, i)
+	 return 1
+      end
+      i = i + d
+   end
+   radio_toast(r, (d > 0 and "That was the last one") or "That was the first one")
+end
+
+function radio_volume_step(r, d)
+   local vol = playa_volume and playa_volume()
+   if type(vol) ~= "number" then return end
+   vol = vol + d
+   if vol < 0 then vol = 0 end
+   if vol > 1 then vol = 1 end
+   playa_volume(vol)
+   radio_toast(r, format("Volume %d%%", floor(vol * 100 + 0.5)))
+end
+
+function radio_vmu_step(r, d)
+   if not vmu_set_visual then return end
+   local n = getn(radio_vmu_names)
+   local v = mod((vmu_set_visual(-1) or 2) + d + n, n)
+   vmu_set_visual(v)
+   radio_save_cfg(r)
+   radio_toast(r, "VMU screen : " .. radio_vmu_names[v + 1])
+end
+
+function radio_go_home(r)
+   r.menu = nil
+   if r.mode == "chat" and rchat_close then rchat_close(r) end
+   if r.mode == "weather" and wx_close then wx_close(r) end
+   r.mode = "main"
+end
+
+-- open an app from anywhere (F keys)
+function radio_hot_app(r, id)
+   if r.mode == "chat" and id == "chat" then rchat_close(r) return end
+   radio_go_home(r)
+   if r.dash then dash_open_app(r, id) end
+   r.dirty = 1
+end
+
+-- built on first use (the key names are set by keydefs.lua)
+function radio_fkey_app(key)
+   if not radio_fkeys then
+      radio_fkeys = {}
+      radio_fkeys[KBD_KEY_F5] = "radio"
+      radio_fkeys[KBD_KEY_F7] = "online"
+      radio_fkeys[KBD_KEY_F8] = "weather"
+      radio_fkeys[KBD_KEY_F9] = "fav"
+      radio_fkeys[KBD_KEY_F10] = "settings"
+   end
+   return radio_fkeys[key]
+end
+
+radio_letter_apps = {
+   r = "radio", c = "chat", o = "online", w = "weather", f = "fav",
+   s = "settings",
+}
+
+-- returns 1 when the key was a shortcut
+function radio_hotkey(r, key)
+   -- F keys : everywhere
+   local app = radio_fkey_app(key)
+   if app then radio_hot_app(r, app) return 1 end
+   if key == KBD_KEY_F11 then radio_go_home(r) radio_hud(r, nil) return 1 end
+   if key == KBD_KEY_PAUSE then	-- the Pause key : the pause menu
+      if r.menu then radio_action(r, "menu") else radio_go_home(r) radio_action(r, "menu") end
+      return 1
+   end
+   if key == KBD_KEY_F12 then
+      radio_go_home(r)
+      if dash_open_diag then dash_open_diag(r) end
+      r.dirty = 1
+      return 1
+   end
+
+   -- the rest : only on the home screen, with no menu open
+   if r.mode ~= "main" or r.menu then return end
+   if key == KBD_ESC then	-- pause menu (or close an open L / R panel)
+      if r.dash and r.dash.panel then return end
+      radio_action(r, "menu")
+      return 1
+   end
+   if key < 32 or key > 126 then return end
+   local c = strlower(strchar(key))
+   local shift = key >= 65 and key <= 90
+   if radio_letter_apps[c] then radio_hot_app(r, radio_letter_apps[c]) return 1 end
+   if c == "[" then dash_key(r, KBD_KEY_F3) r.dirty = 1 return 1 end
+   if c == "]" then dash_key(r, KBD_KEY_F6) r.dirty = 1 return 1 end
+   if c == "?" then
+      r.prev_mode = r.mode
+      r.mode = "help"
+      r.dirty = 1
+      return 1
+   end
+   if c == "h" then radio_hud(r, nil) return 1 end
+   if c == "n" then radio_step(r, 1) return 1 end
+   if c == "p" then radio_step(r, -1) return 1 end
+   if c == "v" then radio_next_visual(r, (shift and -1) or 1) r.dirty = 1 return 1 end
+   if c == "u" then radio_vmu_step(r, (shift and -1) or 1) return 1 end
+   if c == "b" then radio_next_background(r) r.dirty = 1 return 1 end
+   if c == "+" or c == "=" then radio_volume_step(r, 0.1) return 1 end
+   if c == "-" or c == "_" then radio_volume_step(r, -0.1) return 1 end
+   if c == "/" then
+      -- the station list, ready to type a name
+      radio_hot_app(r, "radio")
+      radio_toast(r, "Type a name to jump to it")
+      return 1
+   end
+end
+
 radio_help_text = {
    { "CONTROLLER" },
    { "A", "Open the app on the bar, play, or change the line" },
@@ -1352,12 +1486,21 @@ radio_help_text = {
    { "START", "The menu : network, background, visualizer, memory card" },
    { "L  R", "L : my music (favourites, recent).  R : live, who is online" },
    { "D-pad", "Home : left, right the app bar; up, down the visualizer" },
-   { "KEYBOARD" },
-   { "Enter Esc", "A and B.  Backspace is X.  F1 help  F2 menu  F3 F6 L R" },
-   { "F4", "Chat : IRC #dc99 and KosNet (also in the START menu)" },
-   { "Letters", "In a list, type the start of a name to jump to it" },
-   { "1 to 5", "Play that favourite.  Space plays or stops" },
-   { "PgUp PgDn", "A page up or down.  Home, End.  Tab : next section" },
+   { "KEYBOARD : HOME SCREEN" },
+   { "R C O W F S", "Radio, Chat, Online, Weather, Favourites, Settings" },
+   { "[   ]", "My music panel (L), Live panel (R)" },
+   { "Space  N  P", "Play or stop, next, previous station" },
+   { "+  -", "Volume up, down" },
+   { "V  U  B", "Next visualizer, VMU screen, background (Shift : back)" },
+   { "H  /  ?", "Hide the screen, station list, this help" },
+   { "Esc  Pause", "Pause menu.  1 to 5 : play that favourite" },
+   { "KEYBOARD : ANYWHERE" },
+   { "F1  F2", "This help, the menu" },
+   { "F3  F6", "My music panel (L), Live panel (R)" },
+   { "F4 F5 F7", "Chat, Radio, Online" },
+   { "F8 F9 F10", "Weather, Favourites, Settings" },
+   { "F11  F12", "Hide the screen, connection test" },
+   { "Enter Esc", "A and B.  Backspace is X.  Letters in a list jump to a name" },
    { "MOUSE" },
    { "Left", "Play or open what is under the pointer" },
    { "Right", "Back.  The wheel scrolls a list" },
@@ -1373,22 +1516,45 @@ function radio_draw_help(r)
    local y = 70
    local txt = radio_help_text
    if r.prev_mode == "chat" and rchat_help_text then txt = rchat_help_text end
+   -- split into pages that fit the frame
+   local pages, cur, hgt = { n = 0 }, { n = 0 }, 0
    for i = 1, getn(txt) do
-      local h = txt[i]
+      if hgt + 22 > 352 and getn(cur) > 0 then
+	 tinsert(pages, cur)
+	 cur, hgt = { n = 0 }, 0
+      end
+      tinsert(cur, txt[i])
+      hgt = hgt + 22
+   end
+   if getn(cur) > 0 then tinsert(pages, cur) end
+   local np = getn(pages)
+   r.help_page = min(max(r.help_page or 1, 1), np)
+   local pg = pages[r.help_page]
+   for i = 1, getn(pg) do
+      local h = pg[i]
       if not h[2] then
 	 y = y + 4
 	 radio_text(dl, 36, y, 12, c.label, h[1])
 	 y = y + 18
       else
 	 radio_text(dl, 44, y, 14, c.star, h[1])
-	 radio_text(dl, 150, y, 14, c.text, radio_fit(h[2], 14, 452))
+	 radio_text(dl, 160, y, 14, c.text, radio_fit(h[2], 14, 442))
 	 y = y + 22
       end
    end
+   if np > 1 then
+      local t = format("PAGE %d / %d", r.help_page, np)
+      radio_text(dl, 604 - radio_width(t, 12), 70, 12, c.label, t)
+      radio_draw_hints(r, {
+			  { "<>", "Page" },
+			  { "B", "Back", "b" },
+		       })
+   else
+      radio_draw_hints(r, {
+			  { "B", "Back", "b" },
+		       })
+   end
    radio_hit(r, 24, 60, 592, 374, "key", "b")
-   radio_draw_hints(r, {
-		       { "B", "Back", "b" },
-		    })
 end
 
 -- A box around what the pointer is on, when a click would do something.
@@ -1876,6 +2042,7 @@ function radio_handle(r, evt)
       radio_hud(r, 1)
       return
    end
+   if radio_hotkey(r, key) then return end
    if key == KBD_CONT1_START or key == KBD_CONT2_START
       or key == KBD_CONT3_START or key == KBD_CONT4_START
       or key == KBD_KEY_F2 then
@@ -1929,7 +2096,15 @@ function radio_handle(r, evt)
       return
    end
    if r.mode == "help" then
+      if gui_keyleft[key] or gui_keyright[key] or key == KBD_KEY_PGUP
+	 or key == KBD_KEY_PGDOWN then
+	 local d = ((gui_keyleft[key] or key == KBD_KEY_PGUP) and -1) or 1
+	 r.help_page = (r.help_page or 1) + d
+	 r.dirty = 1
+	 return
+      end
       r.mode = r.prev_mode or "main"
+      r.help_page = 1
       r.dirty = 1
       return
    end
