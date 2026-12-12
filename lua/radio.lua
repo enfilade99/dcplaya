@@ -146,7 +146,7 @@ function radio_load_list(path)
    local file = openfile(path, "r")
    if not file then return st end
    local cr = strchar(13)
-   local name
+   local name, genre
    local line = read(file)
    local guard = 0
    while line and guard < 4096 do
@@ -156,12 +156,15 @@ function radio_load_list(path)
 	 if strsub(line, 1, 1) == "#" then
 	    local a, b, t, nm = strfind(line, "^#EXTINF:([%-0-9]*),(.*)")
 	    if nm then name = nm end
+	    local g1, g2, g = strfind(line, "^#GENRE:(.*)")
+	    if g then genre = g end
 	 else
 	    if not name then
 	       local e = strfind(line, "<endpath>", 1, 1)
 	       name = (e and strsub(line, 1, e-1)) or line
 	    end
-	    tinsert(st, { name = name, url = line, kind = "station" })
+	    tinsert(st, { name = name, url = line, kind = "station",
+			  genre = genre })
 	    name = nil
 	 end
       end
@@ -311,9 +314,37 @@ function radio_open_dir(r, path, is_list)
    end
 end
 
+-- Stations in genre folders (#GENRE: lines in radio.m3u).
+function radio_genres(r)
+   if r.st_folders then return r.st_folders end
+   local f = { n = 0 }
+   local by = {}
+   local i
+   for i = 1, getn(r.st) do
+      local g = r.st[i].genre
+      if g then
+	 if not by[g] then
+	    by[g] = { name = g, kind = "genre", items = { n = 0 } }
+	    tinsert(f, by[g])
+	 end
+	 tinsert(by[g].items, r.st[i])
+      end
+   end
+   for i = 1, getn(f) do
+      f[i].name = format("%s  (%d)", f[i].name, getn(f[i].items))
+   end
+   r.st_folders = f
+   return f
+end
+
 -- The list shown by the current section.
 function radio_items(r)
-   if r.sec == 1 then return r.st end
+   if r.sec == 1 then
+      if r.st_genre then return r.st_genre.items end
+      local f = radio_genres(r)
+      if getn(f) > 1 then return f end
+      return r.st
+   end
    if r.sec == 2 then return r.fav end
    if r.sec == 4 then return radio_settings(r) end
    return r.files
@@ -554,6 +585,11 @@ function radio_activate(r)
    if not item then return end
    if item.kind == "setting" then
       radio_setting(r, item.id, 1)
+   elseif item.kind == "genre" then
+      r.st_genre = item
+      r.st_gpos = { r.pos[1], r.top[1] }
+      r.pos[1], r.top[1] = 1, 1
+      r.search = nil
    elseif item.kind == "dir" then
       tinsert(r.fhist, { r.pos[3], r.top[3] })
       radio_open_dir(r, item.path)
@@ -573,6 +609,12 @@ end
 function radio_back(r)
    if r.search then
       r.search = nil
+      return
+   end
+   if r.sec == 1 and r.st_genre then
+      r.st_genre = nil
+      if r.st_gpos then r.pos[1], r.top[1] = r.st_gpos[1], r.st_gpos[2] end
+      radio_clamp(r)
       return
    end
    if r.sec == 3 and r.fpath and r.fpath ~= "/" then
@@ -1210,6 +1252,10 @@ function radio_draw_browse(r)
       head = "A changes or opens a line"
    elseif s == 2 then
       head = "Your favourites : also in My music (L) and on keys 1-5"
+   elseif r.st_genre then
+      head = gsub(r.st_genre.name, "  %(%d+%)$", "") .. " : B for all genres"
+   elseif getn(radio_genres(r)) > 1 then
+      head = format("%d stations in %d genres", getn(r.st), n)
    else
       head = format("%d stations", n)
    end
@@ -1995,6 +2041,7 @@ function radio_create(owner)
    dl_set_trans(r.oback, mat_trans(0, 0, radio_z + 26))
    radio_make_cursor(r)
    r.st = radio_load_list(radio_list_filename)
+   r.st_folders, r.st_genre = nil, nil
    radio_load_cfg(r)
    if rchat_init then rchat_init(r) end
    if dash_init then dash_init(r) end
