@@ -7,15 +7,23 @@ to life on real hardware and adds new features. The original readme is in
 
 ## Screenshots
 
+On a real Dreamcast (photos of the screen):
+
+| | |
+|---|---|
+| ![Radio with a 3D visualizer](docs/screenshots/real_1_radio_3d_visualizer.jpg) | ![Weather](docs/screenshots/real_2_weather.jpg) |
+| ![Who is online](docs/screenshots/real_3_who_is_online.jpg) | ![KosNet chat](docs/screenshots/real_4_kosnet_chat.jpg) |
+
+IRC chat with a 3D visualizer running behind it:
+
+![IRC chat over a 3D tunnel](docs/screenshots/real_5_irc_chat_3d_tunnel.gif)
+
+Captured in an emulator:
+
 | | |
 |---|---|
 | ![Home](docs/screenshots/1_home.png) | ![Radio genres](docs/screenshots/2_radio_genres.png) |
-| ![Chat](docs/screenshots/3_chat.png) | ![Weather](docs/screenshots/4_weather.png) |
-| ![3D visualizer](docs/screenshots/5_visualizer_sphere.png) | ![3D visualizer](docs/screenshots/6_visualizer_road.png) |
-
-VMU visualizers:
-
-![VMU visualizers](docs/screenshots/7_vmu_visualizers.gif)
+| ![Chat and keyboard](docs/screenshots/3_chat.png) | ![VMU visualizers](docs/screenshots/7_vmu_visualizers.gif) |
 
 ## What's new
 
