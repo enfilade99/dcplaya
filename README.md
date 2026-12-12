@@ -5,6 +5,18 @@ Vincent Penne (vincentp), first released in 2002. This fork brings it back
 to life on real hardware and adds new features. The original readme is in
 [`README`](README).
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Home](docs/screenshots/1_home.png) | ![Radio genres](docs/screenshots/2_radio_genres.png) |
+| ![Chat](docs/screenshots/3_chat.png) | ![Weather](docs/screenshots/4_weather.png) |
+| ![3D visualizer](docs/screenshots/5_visualizer_sphere.png) | ![3D visualizer](docs/screenshots/6_visualizer_road.png) |
+
+VMU visualizers:
+
+![VMU visualizers](docs/screenshots/7_vmu_visualizers.gif)
+
 ## What's new
 
 - **Builds with a current compiler** (sh-elf GCC 13).
