@@ -1,3 +1,67 @@
+#EXTINF:0,laut.fm Trance
+/http/trance.stream.laut.fm/trance<endpath><force-mp3>
+#EXTINF:0,Discover Trance Radio
+/http/chicago.discovertrance.com:9216/<endpath><force-mp3>
+#EXTINF:0,laut.fm Goa Trance
+/http/goa.stream.laut.fm/goa<endpath><force-mp3>
+#EXTINF:0,laut.fm Psytrance
+/http/psy.stream.laut.fm/psy<endpath><force-mp3>
+#EXTINF:0,SomaFM The Trip - Progressive
+/http/ice1.somafm.com/thetrip-128-mp3<endpath><force-mp3>
+#EXTINF:0,0 N - Dance on Radio
+/http/0n-edm.radionetz.de/0n-edm.mp3<endpath><force-mp3>
+#EXTINF:0,0 N - Electro on Radio
+/http/0n-electro.radionetz.de/0n-electro.mp3<endpath><force-mp3>
+#EXTINF:0,laut.fm Techno
+/http/techno.stream.laut.fm/techno<endpath><force-mp3>
+#EXTINF:0,laut.fm House
+/http/house.stream.laut.fm/house<endpath><force-mp3>
+#EXTINF:0,laut.fm Deep House
+/http/deephouse.stream.laut.fm/deephouse<endpath><force-mp3>
+#EXTINF:0,laut.fm Minimal
+/http/minimal.stream.laut.fm/minimal<endpath><force-mp3>
+#EXTINF:0,laut.fm Breakbeat
+/http/breakbeat.stream.laut.fm/breakbeat<endpath><force-mp3>
+#EXTINF:0,181.FM 90s Dance
+/http/listen.181fm.com/181-90sdance_128k.mp3<endpath><force-mp3>
+#EXTINF:0,SomaFM cliqhop - IDM
+/http/ice1.somafm.com/cliqhop-128-mp3<endpath><force-mp3>
+#EXTINF:0,laut.fm Glitch
+/http/glitch.stream.laut.fm/glitch<endpath><force-mp3>
+#EXTINF:0,laut.fm Electronica
+/http/electronica.stream.laut.fm/electronica<endpath><force-mp3>
+#EXTINF:0,laut.fm Experimental
+/http/experimental.stream.laut.fm/experimental<endpath><force-mp3>
+#EXTINF:0,SomaFM Beat Blender
+/http/ice1.somafm.com/beatblender-128-mp3<endpath><force-mp3>
+#EXTINF:0,SomaFM DEF CON Radio
+/http/ice1.somafm.com/defcon-128-mp3<endpath><force-mp3>
+#EXTINF:0,SomaFM Space Station
+/http/ice1.somafm.com/spacestation-128-mp3<endpath><force-mp3>
+#EXTINF:0,laut.fm Synthwave
+/http/synthwave.stream.laut.fm/synthwave<endpath><force-mp3>
+#EXTINF:0,FUTUREGROOVE FM
+/http/streamer.radio.co/s4b3dafa6d/listen<endpath><force-mp3>
+#EXTINF:0,Electro Swing Radio
+/http/streamer.radio.co/s2c3cc784b/listen<endpath><force-mp3>
+#EXTINF:0,SomaFM Groove Salad
+/http/ice1.somafm.com/groovesalad-128-mp3<endpath><force-mp3>
+#EXTINF:0,SomaFM Deep Space One
+/http/ice1.somafm.com/deepspaceone-128-mp3<endpath><force-mp3>
+#EXTINF:0,laut.fm Ambient
+/http/ambient.stream.laut.fm/ambient<endpath><force-mp3>
+#EXTINF:0,laut.fm Downtempo
+/http/downtempo.stream.laut.fm/downtempo<endpath><force-mp3>
+#EXTINF:0,laut.fm Lo-fi
+/http/lofi.stream.laut.fm/lofi<endpath><force-mp3>
+#EXTINF:0,181.FM Chilled
+/http/listen.181fm.com/181-chilled_128k.mp3<endpath><force-mp3>
+#EXTINF:0,1 A - Chillout von 1A Radio
+/http/1a-chillout.radionetz.de/1a-chillout.mp3<endpath><force-mp3>
+#EXTINF:0,0 N - Chillout on Radio
+/http/0n-chillout.radionetz.de/0n-chillout.mp3<endpath><force-mp3>
+#EXTINF:0,Atlantic Bay
+/http/das-edge17-live365-dal02.cdnstream.com/a90696<endpath><force-mp3>
 #EXTINF:0,181.FM The Beat - Hip Hop & R&B
 /http/listen.181fm.com/181-beat_128k.mp3<endpath><force-mp3>
 #EXTINF:0,181.FM Old School Hip Hop
@@ -12,6 +76,10 @@
 /http/listen.181fm.com/181-jammin_128k.mp3<endpath><force-mp3>
 #EXTINF:0,181.FM True R&B
 /http/listen.181fm.com/181-rnb_128k.mp3<endpath><force-mp3>
+#EXTINF:0,DEFJAY - The place to be in RnB!
+/http/icepool.silvacast.com/DEFJAY.mp3<endpath><force-mp3>
+#EXTINF:0,181.FM Reggae
+/http/listen.181fm.com/181-reggae_128k.mp3<endpath><force-mp3>
 #EXTINF:0,Romantic Radio
 /http/c5.auracast.net/listen/romantic_radio/radio.mp3<endpath><force-mp3>
 #EXTINF:0,181.FM Awesome 80s
@@ -26,16 +94,6 @@
 /http/0n-gothic.radionetz.de/0n-gothic.mp3<endpath><force-mp3>
 #EXTINF:0,MPM Radio
 /http/onlineradiobox.com/json/za/mpm/play?platform=web<endpath><force-mp3>
-#EXTINF:0,DEFJAY - The place to be in RnB!
-/http/icepool.silvacast.com/DEFJAY.mp3<endpath><force-mp3>
-#EXTINF:0,FUTUREGROOVE FM
-/http/streamer.radio.co/s4b3dafa6d/listen<endpath><force-mp3>
-#EXTINF:0,0 N - Dance on Radio
-/http/0n-edm.radionetz.de/0n-edm.mp3<endpath><force-mp3>
-#EXTINF:0,Discover Trance Radio
-/http/chicago.discovertrance.com:9216/<endpath><force-mp3>
-#EXTINF:0,0 N - Electro on Radio
-/http/0n-electro.radionetz.de/0n-electro.mp3<endpath><force-mp3>
 #EXTINF:0,World Hits Kpop
 /http/stream.zeno.fm/7qk8gcygk5zuv<endpath><force-mp3>
 #EXTINF:0,Fananpy Radio
@@ -46,16 +104,8 @@
 /http/one.cloudstreaming.eu:6112/stream<endpath><force-mp3>
 #EXTINF:0,ESPACE / WR 03
 /http/espace-disco.ice.infomaniak.ch/espace-disco-high.mp3<endpath><force-mp3>
-#EXTINF:0,Atlantic Bay
-/http/das-edge17-live365-dal02.cdnstream.com/a90696<endpath><force-mp3>
-#EXTINF:0,1 A - Chillout von 1A Radio
-/http/1a-chillout.radionetz.de/1a-chillout.mp3<endpath><force-mp3>
-#EXTINF:0,0 N - Chillout on Radio
-/http/0n-chillout.radionetz.de/0n-chillout.mp3<endpath><force-mp3>
 #EXTINF:0,Splash Jazz
 /http/ais-sa2.cdnstream1.com/2346_128.mp3<endpath><force-mp3>
-#EXTINF:0,Electro Swing Radio
-/http/streamer.radio.co/s2c3cc784b/listen<endpath><force-mp3>
 #EXTINF:0,Hooper's Heroes
 /http/streaming.live365.com/a01561<endpath><force-mp3>
 #EXTINF:0,Radio ROKS Hard'n'Heavy
@@ -78,9 +128,5 @@
 /http/listen.181fm.com/181-star90s_128k.mp3<endpath><force-mp3>
 #EXTINF:0,181.FM 90s Alternative
 /http/listen.181fm.com/181-90salt_128k.mp3<endpath><force-mp3>
-#EXTINF:0,181.FM 90s Dance
-/http/listen.181fm.com/181-90sdance_128k.mp3<endpath><force-mp3>
-#EXTINF:0,181.FM Reggae
-/http/listen.181fm.com/181-reggae_128k.mp3<endpath><force-mp3>
-#EXTINF:0,181.FM Chilled
-/http/listen.181fm.com/181-chilled_128k.mp3<endpath><force-mp3>
+#EXTINF:0,SomaFM Underground 80s
+/http/ice1.somafm.com/u80s-128-mp3<endpath><force-mp3>
