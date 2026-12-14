@@ -1,3 +1,18 @@
+#GENRE:Christmas
+#EXTINF:0,SomaFM Christmas Lounge
+/http/ice1.somafm.com/christmas-128-mp3<endpath><force-mp3>
+#EXTINF:0,SomaFM Xmas in Frisko
+/http/ice1.somafm.com/xmasinfrisko-128-mp3<endpath><force-mp3>
+#EXTINF:0,SomaFM Jolly Ol' Soul
+/http/ice1.somafm.com/jollysoul-128-mp3<endpath><force-mp3>
+#EXTINF:0,SomaFM Christmas Rocks!
+/http/ice1.somafm.com/xmasrocks-128-mp3<endpath><force-mp3>
+#EXTINF:0,181.fm Smooth Christmas
+/http/listen.181fm.com/181-xsmooth_128k.mp3<endpath><force-mp3>
+#EXTINF:0,181.fm Traditional Christmas
+/http/listen.181fm.com/181-xtraditional_128k.mp3<endpath><force-mp3>
+#EXTINF:0,laut.fm Christmas
+/http/christmas.stream.laut.fm/christmas<endpath><force-mp3>
 #GENRE:Trance & Dance
 #EXTINF:0,laut.fm Trance
 /http/trance.stream.laut.fm/trance<endpath><force-mp3>
