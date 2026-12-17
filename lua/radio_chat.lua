@@ -575,6 +575,7 @@ end
 function rchat_osk_action(r)
    local ch = r.chat
    if r.mode == "weather" then return "SEARCH" end
+   if r.mode == "browse" then return "DONE" end
    if ch.view == 1 then
       if ch.state == 3 then return "SEND" end
       if ch.focus == 1 and ch.cfg.pass == "" then return "NEXT" end
@@ -602,10 +603,15 @@ end
 -- what the keyboard types into : the chat, or the weather's city search
 function osk_target(r)
    if r.mode == "weather" and wx_target then return wx_target(r) end
+   if r.mode == "browse" then
+      if r.find then return "q", r.find, 30 end
+      return
+   end
    return rchat_target(r)
 end
 
 function osk_enter(r)
+   if r.mode == "browse" then ch_osk_off(r) return end
    if r.mode == "weather" and wx_enter then wx_enter(r) else rchat_enter(r) end
 end
 

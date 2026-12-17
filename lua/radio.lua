@@ -330,11 +330,137 @@ function radio_genres(r)
 	 tinsert(by[g].items, r.st[i])
       end
    end
-   for i = 1, getn(f) do
-      f[i].name = format("%s  (%d)", f[i].name, getn(f[i].items))
+   local out = { n = 0 }
+   if getn(f) > 1 then
+      tinsert(out, { name = "Search all stations", kind = "find" })
+      tinsert(out, { name = "Surprise me : any station", kind = "random",
+		     pool = r.st })
    end
-   r.st_folders = f
-   return f
+   for i = 1, getn(f) do
+      local g, items = f[i], f[i].items
+      local n = getn(items)
+      g.name = format("%s  (%d)", g.name, n)
+      local list = { n = 0 }
+      tinsert(list, { name = "Surprise me : random station", kind = "random",
+		      pool = items })
+      if n > radio_split_at then
+	 -- a big folder : A to Z parts
+	 local srt = { n = 0 }
+	 local k
+	 for k = 1, n do tinsert(srt, items[k]) end
+	 sort(srt, function(a, b) return strlower(a.name) < strlower(b.name) end)
+	 local per = ceil(n / ceil(n / radio_split_size))
+	 local a = 1
+	 while a <= n do
+	    local z = min(n, a + per - 1)
+	    local part = { n = 0 }
+	    tinsert(part, { name = "Surprise me : random station",
+			    kind = "random" })
+	    for k = a, z do tinsert(part, srt[k]) end
+	    part[1].pool = part
+	    local l1 = strupper(strsub(srt[a].name, 1, 2))
+	    local l2 = strupper(strsub(srt[z].name, 1, 2))
+	    tinsert(list, { name = format("%s  to  %s  (%d)", l1, l2, z - a + 1),
+			    kind = "genre", items = part, part = 1 })
+	    a = z + 1
+	 end
+      else
+	 for k = 1, n do tinsert(list, items[k]) end
+      end
+      g.items = list
+      tinsert(out, g)
+   end
+   r.st_nfold = getn(f)
+   if getn(f) <= 1 then out = f end
+   r.st_folders = out
+   return out
+end
+
+radio_split_at = 250
+radio_split_size = 120
+
+-- ----------------------------------------------------------------------
+-- search over every station, surprise me, L / R letter jumps
+-- ----------------------------------------------------------------------
+
+function radio_find_open(r)
+   r.gstack = r.gstack or { n = 0 }
+   tinsert(r.gstack, { r.st_genre, r.pos[1], r.top[1] })
+   r.find = { q = "" }
+   r.st_genre = { name = "Search", kind = "genre", items = { n = 0 }, find = 1 }
+   radio_find_update(r)
+   if r.chat then r.chat.osk_on = 1 end
+end
+
+function radio_find_update(r)
+   local q = strlower(r.find.q)
+   local res = { n = 0 }
+   tinsert(res, { name = "Type here to search", kind = "findkb" })
+   r.find.count = 0
+   if strlen(q) > 0 then
+      local i
+      for i = 1, getn(r.st) do
+	 local it = r.st[i]
+	 if not it.lname then it.lname = strlower(it.name) end
+	 if strfind(it.lname, q, 1, 1) then
+	    tinsert(res, it)
+	    if getn(res) > 400 then break end
+	 end
+      end
+      r.find.count = getn(res) - 1
+   end
+   r.st_genre.items = res
+   r.pos[1], r.top[1] = ((getn(res) > 1) and 2) or 1, 1
+   radio_clamp(r)
+end
+
+function radio_surprise(r, pool)
+   pool = pool or r.st
+   if not r.seeded then randomseed(r.trig_n or 7) r.seeded = 1 end
+   local n = getn(pool)
+   local tries = 0
+   while n > 0 and tries < 50 do
+      tries = tries + 1
+      local i = random(n)
+      local it = pool[i]
+      if it and it.url and it ~= r.now then
+	 r.skips = 0
+	 radio_play_item(r, it, pool, i)
+	 radio_toast(r, "Surprise : " .. it.name)
+	 return 1
+      end
+   end
+end
+
+-- first letter (or digit) of a line, for the L / R jumps
+function radio_letter(it)
+   local a, b, l = strfind(strlower((it and it.name) or ""), "(%w)")
+   return l or ""
+end
+
+function radio_letter_jump(r, d)
+   local items = radio_items(r)
+   local n = getn(items)
+   local p = r.pos[r.sec]
+   if n < 2 then return end
+   local cur = radio_letter(items[p])
+   local i = p
+   if d > 0 then
+      while i < n and radio_letter(items[i]) == cur do i = i + 1 end
+   else
+      -- start of this letter ; if already there, start of the one before
+      while i > 1 and radio_letter(items[i-1]) == cur do i = i - 1 end
+      if i == p and i > 1 then
+	 i = i - 1
+	 local prev = radio_letter(items[i])
+	 while i > 1 and radio_letter(items[i-1]) == prev do i = i - 1 end
+      end
+   end
+   r.pos[r.sec] = i
+   radio_clamp(r)
+   local l = strupper(radio_letter(items[i]))
+   if l ~= "" then radio_toast(r, l) end
+   r.dirty = 1
 end
 
 -- The list shown by the current section.
@@ -550,6 +676,8 @@ function radio_play_item(r, item, queue, qpos)
    end
    if ff_ff and force then ff_ff() end
    r.started = 3 -- seconds we give it to start before deciding it ended
+   if item.kind == "station" then r.started = 10 end
+   r.got_audio = nil
    if dash_recent then dash_recent(r, item) end
    r.dirty = 1
 end
@@ -586,10 +714,18 @@ function radio_activate(r)
    if item.kind == "setting" then
       radio_setting(r, item.id, 1)
    elseif item.kind == "genre" then
+      r.gstack = r.gstack or { n = 0 }
+      tinsert(r.gstack, { r.st_genre, r.pos[1], r.top[1] })
       r.st_genre = item
-      r.st_gpos = { r.pos[1], r.top[1] }
       r.pos[1], r.top[1] = 1, 1
       r.search = nil
+   elseif item.kind == "random" then
+      radio_surprise(r, item.pool)
+   elseif item.kind == "find" then
+      radio_find_open(r)
+      r.search = nil
+   elseif item.kind == "findkb" then
+      if r.chat then r.chat.osk_on = 1 end
    elseif item.kind == "dir" then
       tinsert(r.fhist, { r.pos[3], r.top[3] })
       radio_open_dir(r, item.path)
@@ -612,8 +748,16 @@ function radio_back(r)
       return
    end
    if r.sec == 1 and r.st_genre then
-      r.st_genre = nil
-      if r.st_gpos then r.pos[1], r.top[1] = r.st_gpos[1], r.st_gpos[2] end
+      if r.st_genre.find then
+	 r.find = nil
+	 if r.chat then r.chat.osk_on = nil end
+      end
+      local h = r.gstack and tremove(r.gstack)
+      if h then
+	 r.st_genre, r.pos[1], r.top[1] = h[1], h[2], h[3]
+      else
+	 r.st_genre = nil
+      end
       radio_clamp(r)
       return
    end
@@ -1243,7 +1387,13 @@ function radio_draw_browse(r)
    -- list
    radio_frame(dl, 24, 60, 592, 306, c.fill, c.frame, c.fill2)
    local head
-   if r.search then
+   if s == 1 and r.find then
+      head = "Search : " .. r.find.q .. "_"
+      if strlen(r.find.q) > 0 then
+	 head = head .. format("   (%d found)", r.find.count or 0)
+      end
+      if r.chat and r.chat.osk_on and rchat_show_osk then rchat_show_osk(r, 300) end
+   elseif r.search then
       head = "Find : " .. r.search .. "_"
    elseif s == 3 then
       head = r.fpath or "/"
@@ -1253,9 +1403,9 @@ function radio_draw_browse(r)
    elseif s == 2 then
       head = "Your favourites : also in My music (L) and on keys 1-5"
    elseif r.st_genre then
-      head = gsub(r.st_genre.name, "  %(%d+%)$", "") .. " : B for all genres"
+      head = gsub(r.st_genre.name, "  %(%d+%)$", "") .. " : B to go back,  L / R jump by letter"
    elseif getn(radio_genres(r)) > 1 then
-      head = format("%d stations in %d genres", getn(r.st), n)
+      head = format("%d stations in %d genres", getn(r.st), r.st_nfold or n)
    else
       head = format("%d stations", n)
    end
@@ -1287,8 +1437,10 @@ function radio_draw_browse(r)
 	 end
 	 local col = (sel and c.white) or (playing and c.green) or c.text
 	 local mark
-	 if it.kind == "dir" or it.kind == "list" then
+	 if it.kind == "dir" or it.kind == "list" or it.kind == "genre" then
 	    mark = "+"
+	 elseif it.kind == "random" or it.kind == "find" or it.kind == "findkb" then
+	    mark = "?"
 	 elseif playing then
 	    mark = ">"
 	 elseif it.url and radio_find_url(r.fav, it.url) then
@@ -1472,7 +1624,9 @@ function radio_hotkey(r, key)
    if c == "/" then
       -- the station list, ready to type a name
       radio_hot_app(r, "radio")
-      radio_toast(r, "Type a name to jump to it")
+      if r.mode == "browse" and r.sec == 1 and not r.find then
+	 radio_find_open(r)
+      end
       return 1
    end
 end
@@ -1492,7 +1646,7 @@ radio_help_text = {
    { "Space  N  P", "Play or stop, next, previous station" },
    { "+  -", "Volume up, down" },
    { "V  U  B", "Next visualizer, VMU screen, background (Shift : back)" },
-   { "H  /  ?", "Hide the screen, station list, this help" },
+   { "H  /  ?", "Hide the screen, search stations, this help" },
    { "Esc  Pause", "Pause menu.  1 to 5 : play that favourite" },
    { "KEYBOARD : ANYWHERE" },
    { "F1  F2", "This help, the menu" },
@@ -1931,8 +2085,13 @@ function radio_triggers(r)
    if type(c) ~= "table" then return end
    local l = ((c.ltrig or 0) > 0.5) or nil
    local rt = ((c.rtrig or 0) > 0.5) or nil
-   if l and not r.ltrig_down and dash_trigger then dash_trigger(r, "l") end
-   if rt and not r.rtrig_down and dash_trigger then dash_trigger(r, "r") end
+   if r.mode == "browse" and not r.menu then
+      if l and not r.ltrig_down then radio_letter_jump(r, -1) end
+      if rt and not r.rtrig_down then radio_letter_jump(r, 1) end
+   else
+      if l and not r.ltrig_down and dash_trigger then dash_trigger(r, "l") end
+      if rt and not r.rtrig_down and dash_trigger then dash_trigger(r, "r") end
+   end
    r.ltrig_down, r.rtrig_down = l, rt
 end
 
@@ -1999,10 +2158,23 @@ function radio_update(r, frametime)
       local p = radio_is_playing() or nil
       local s, t = playtime()
       local id = playa_info_id()
+      if p then r.got_audio, r.skips = 1, 0 end
       if r.playing and not p and not r.stopped and not r.started
 	 and r.now and r.now.kind == "file" then
 	 -- the file reached its end
 	 if radio_next(r) then p = 1 end
+      end
+      if not p and not r.stopped and not r.started and not r.got_audio
+	 and r.now and r.now.kind == "station" then
+	 -- the station never answered : on to the next one
+	 r.skips = (r.skips or 0) + 1
+	 if r.skips > 5 or not r.queue then
+	    r.stopped = 1
+	    radio_toast(r, "Station offline")
+	 else
+	    radio_toast(r, "Station offline, trying the next one")
+	    radio_step(r, 1)
+	 end
       end
       if id ~= r.info_id then
 	 r.info = playa_info(1)
@@ -2121,6 +2293,25 @@ function radio_handle(r, evt)
       return
    end
 
+   if r.mode == "browse" and r.sec == 1 and r.find then
+      local q0 = r.find.q
+      local used
+      if r.chat and r.chat.osk_on and rchat_osk_key then
+	 used = rchat_osk_key(r, key)
+      elseif key >= 32 and key < 127 and key ~= 96 then
+	 if strlen(r.find.q) < 30 then r.find.q = r.find.q .. strchar(key) end
+	 used = 1
+      elseif key == KBD_BACKSPACE then
+	 local n = strlen(r.find.q)
+	 r.find.q = (n > 0 and strsub(r.find.q, 1, n-1)) or ""
+	 used = 1
+      end
+      if r.find and r.find.q ~= q0 then
+	 radio_find_update(r)
+	 r.dirty = 1
+      end
+      if used then return end
+   end
    if r.mode == "browse" then
       -- typed text looks for a line
       if key >= 32 and key < 127 and key ~= 96
@@ -2216,7 +2407,7 @@ function radio_create(owner)
    dl_set_trans(r.oback, mat_trans(0, 0, radio_z + 26))
    radio_make_cursor(r)
    r.st = radio_load_list(radio_list_filename)
-   r.st_folders, r.st_genre = nil, nil
+   r.st_folders, r.st_genre, r.gstack, r.find = nil, nil, nil, nil
    radio_load_cfg(r)
    if rchat_init then rchat_init(r) end
    if dash_init then dash_init(r) end
