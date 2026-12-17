@@ -186,6 +186,7 @@ function radio_load_cfg(r)
       if type(radio_cfg.bg) == "string" then r.bg = radio_cfg.bg end
       if type(radio_cfg.vis) == "string" then r.vis_saved = radio_cfg.vis end
       if radio_cfg.bar == 0 then r.bar_off = 1 end
+      if type(radio_cfg.motion) == "number" then r.motion = radio_cfg.motion end
       if type(radio_cfg.vmu) == "number" and vmu_set_visual then
 	 vmu_set_visual(radio_cfg.vmu)
       end
@@ -220,9 +221,9 @@ function radio_save_cfg(r, ramonly)
    if not file then return end
    local vmu = 2
    if vmu_set_visual then vmu = vmu_set_visual(-1) or 2 end
-   write(file, format("radio_cfg = { bg=%q, vis=%q, bar=%d, vmu=%d, fav = {\n",
+   write(file, format("radio_cfg = { bg=%q, vis=%q, bar=%d, vmu=%d, motion=%d, fav = {\n",
 		      r.bg or "Original", r.vis_name or "off",
-		      (r.bar_off and 0) or 1, vmu))
+		      (r.bar_off and 0) or 1, vmu, r.motion or 1))
    local i
    for i = 1, getn(r.fav) do
       local f = r.fav[i]
@@ -503,6 +504,64 @@ function radio_backgrounds(r)
    return b
 end
 
+-- ----------------------------------------------------------------------
+-- background motion : the picture drifts slowly and / or pulses to the
+-- beat. Only the display list's matrix and colour change : no new pictures.
+-- ----------------------------------------------------------------------
+radio_motion_names = { "Off", "Drift", "Pulse to the beat", "Drift + pulse" }
+
+function radio_motion(r, frametime)
+   if not background or not background.dl then return end
+   local m = r.motion or 1
+   local still = (m == 0) or r.bg_pending or not background.tex
+      or r.bg == "None"
+   if still then
+      if r.mo_on then
+	 dl_set_trans(background.dl, mat_scale(640, 480, 1))
+	 if background.tex then background:set_color(color_new(1, 1, 1, 1)) end
+	 r.mo_on = nil
+      end
+      return
+   end
+   r.mo_on = 1
+   r.mo_t = (r.mo_t or 0) + frametime
+   local pulse = 0
+   if (m == 2 or m == 3) and fft_bands and radio_is_playing() then
+      local raw, loud = fft_bands(8)
+      loud = (type(loud) == "number" and loud) or 0
+      r.mo_lv = max(loud, (r.mo_lv or 0) * 0.9)
+      r.mo_avg = (r.mo_avg or 0) * 0.97 + loud * 0.03
+      pulse = (r.mo_lv - r.mo_avg) * 4
+      if pulse < 0 then pulse = 0 end
+      if pulse > 1 then pulse = 1 end
+   end
+   -- zoom and pan (Lua's sin and cos take degrees)
+   local z = 1
+   if m == 1 or m == 3 then z = 1.12 end
+   z = z + 0.04 * pulse
+   local t = r.mo_t
+   local fx, fy = 0.5, 0.5
+   if m == 1 or m == 3 then
+      fx = 0.5 + 0.5 * sin(t * 3)
+      fy = 0.5 + 0.5 * cos(t * 2.1)
+   end
+   local mt = mat_scale(640 * z, 480 * z, 1)
+   mt[4][1] = -(z - 1) * 640 * fx
+   mt[4][2] = -(z - 1) * 480 * fy
+   dl_set_trans(background.dl, mt)
+   if m == 2 or m == 3 then
+      local b = 0.72 + 0.28 * pulse
+      if not r.mo_b or abs(b - r.mo_b) > 0.02 then
+	 background:set_color(color_new(1, b, b, b))
+	 r.mo_b = b
+      end
+   end
+   if m == 1 and r.mo_b and r.mo_b ~= 1 then
+      background:set_color(color_new(1, 1, 1, 1))
+      r.mo_b = 1
+   end
+end
+
 function radio_set_background(r, name)
    local b = radio_backgrounds(r)
    local i, pick
@@ -514,6 +573,7 @@ function radio_set_background(r, name)
    if not background then return end
    if pick.file then
       background:set_color(color_new(1, 1, 1, 1))
+      r.mo_b = 1
       if not background:set_texture(pick.file, "scale") then
 	 -- the picture did not load : back to the original
 	 r.bg = b[2].name
@@ -559,6 +619,8 @@ function radio_settings(r)
    return {
       { name = "Background : " .. (r.bg or "Original"), kind = "setting",
 	 id = "bg" },
+      { name = "Background motion : " .. radio_motion_names[(r.motion or 1) + 1],
+	 kind = "setting", id = "motion" },
       { name = "Visualizer : " .. (r.vis_name or "off"), kind = "setting",
 	 id = "vis" },
       { name = "Volume : " .. vol, kind = "setting", id = "vol" },
@@ -566,7 +628,7 @@ function radio_settings(r)
       { name = "Help", kind = "setting", id = "help" },
       { name = "About dcplaya", kind = "setting", id = "about" },
       { name = "Classic dcplaya menus", kind = "setting", id = "classic" };
-      n = 7
+      n = 8
    }
 end
 
@@ -574,6 +636,10 @@ end
 function radio_setting(r, id, dir)
    if id == "bg" then
       radio_next_background(r)
+   elseif id == "motion" then
+      r.motion = mod((r.motion or 1) + dir + 4, 4)
+      r.fav_changed = 1
+      radio_toast(r, "Background motion : " .. radio_motion_names[r.motion + 1])
    elseif id == "vis" then
       radio_next_visual(r, dir)
       r.toast, r.toast_t = nil, nil
@@ -2125,6 +2191,7 @@ function radio_update(r, frametime)
 	 r.dirty = 1
       end
    end
+   radio_motion(r, frametime)
    radio_mouse(r, frametime)
    radio_triggers(r)
    if r.hud_off then return end
