@@ -149,7 +149,7 @@ function radio_load_list(path)
    local name, genre
    local line = read(file)
    local guard = 0
-   while line and guard < 4096 do
+   while line and guard < 40000 do
       guard = guard + 1
       line = gsub(line, cr, "")
       if strlen(line) > 0 then
