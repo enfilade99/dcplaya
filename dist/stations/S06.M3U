@@ -1,0 +1,92 @@
+#EXTINF:0,Radio Anime Stream
+/http/radioanime.radioca.st/stream/1/<endpath><force-mp3>
+#EXTINF:0,REYFM K-Pop
+/http/listen.reyfm.de/kpop_320kbps.mp3<endpath><force-mp3>
+#EXTINF:0,Kpop 4 You 2
+/http/streaming.radionomy.com/BlueAnimeIvana?lang=nl-NL%2cnl%3bq%3d0.9%2cen-NL%3bq%3d0.8%2cen%3bq%3d0.7%2ces-ES%3bq%3d0.6%2ces%3bq%3d0.5%2cen-US%3bq%3d0.4<endpath><force-mp3>
+#EXTINF:0,883 JIA K-POP
+/http/playerservices.streamtheworld.com/api/livestream-redirect/JIA_KPOP_S01.mp3?dist=onlineradiobox<endpath><force-mp3>
+#EXTINF:0,Energy K-Pop
+/http/frontend.streamonkey.net/energy-kpop?aggregator=radiode<endpath><force-mp3>
+#EXTINF:0,Anime FM
+/http/animefm.stream.laut.fm/animefm<endpath><force-mp3>
+#EXTINF:0,Anime Radio De
+/http/stream.laut.fm/anime-radio-de?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Anime FM 2
+/http/stream.laut.fm/animefm<endpath><force-mp3>
+#EXTINF:0,AnimKids
+/http/ecmanager3.pro-fhi.net/saintseiyaradio<endpath><force-mp3>
+#EXTINF:0,Animklatu
+/http/stream.laut.fm/animklatu?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Big B Radio #JPOP
+/http/antares.dribbcast.com/proxy/jpop?mp=/s<endpath><force-mp3>
+#EXTINF:0,Big B Radio #KPOP
+/http/antares.dribbcast.com/proxy/kpop?mp=/s<endpath><force-mp3>
+#EXTINF:0,Exclusive J-Pop
+/http/streaming.exclusive.radio/er/jpop/icecast.audio<endpath><force-mp3>
+#EXTINF:0,Exclusive K-Pop
+/http/streaming.exclusive.radio/er/kpop/icecast.audio<endpath><force-mp3>
+#EXTINF:0,Evil Anime FM
+/http/stream.laut.fm/evil-animefm?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Geheimwelt
+/http/geheimwelt.stream.laut.fm/geheimwelt<endpath><force-mp3>
+#EXTINF:0,J-Club Powerplay HipHop
+/http/kathy.torontocast.com:3350/<endpath><force-mp3>
+#EXTINF:0,J-Idols Project Radio
+/http/playerservices.streamtheworld.com/api/livestream-redirect/SAM05AAC121.mp3?dist=onlineradiobox<endpath><force-mp3>
+#EXTINF:0,J-Pop Powerplay
+/http/kathy.torontocast.com:3560/<endpath><force-mp3>
+#EXTINF:0,J-Pop Powerplay Kawaii
+/http/kathy.torontocast.com:3060/<endpath><force-mp3>
+#EXTINF:0,J-Pop Project Radio
+/http/playerservices.streamtheworld.com/api/livestream-redirect/SAM10AAC139.mp3?dist=onlineradiobox<endpath><force-mp3>
+#EXTINF:0,J-Rock PowerPlay
+/http/kathy.torontocast.com:3340/<endpath><force-mp3>
+#EXTINF:0,Jkanime
+/http/stream.zeno.fm/4n10t55g4uhvv<endpath><force-mp3>
+#EXTINF:0,JOVEM KPOP
+/http/stream.zeno.fm/bdmhc6srp7zuv<endpath><force-mp3>
+#EXTINF:0,Exclusive J-Pop 2
+/http/nl4.mystreaming.net/er/jpop/icecast.audio<endpath><force-mp3>
+#EXTINF:0,Exclusive K-Pop 2
+/http/nl4.mystreaming.net/er/kpop/icecast.audio<endpath><force-mp3>
+#EXTINF:0,Kpop 4 You
+/http/stream.laut.fm/kpop4you?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Kpop Chile
+/http/stream.zeno.fm/ntcve0zsymruv<endpath><force-mp3>
+#EXTINF:0,Kpop Love
+/http/stream.laut.fm/kpop-love?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Kpop Radio PN
+/http/stream.zeno.fm/stbkeky5d4duv<endpath><force-mp3>
+#EXTINF:0,Lazus anime radio
+/http/stream.zeno.fm/e0u986nbbxhvv<endpath><force-mp3>
+#EXTINF:0,Moon Mission Tokyo Deep
+/http/onlineradiobox.com/json/jp/moonmission/play?platform=web<endpath><force-mp3>
+#EXTINF:0,music k-pop
+/http/stream.zeno.fm/cqgu9xxhd2zuv<endpath><force-mp3>
+#EXTINF:0,Ninetysix KPop Playlist
+/http/stream.zeno.fm/tm3uqnyxgrhvv<endpath><force-mp3>
+#EXTINF:0,Only Hits Japan
+/http/j.onlyhit.us/play<endpath><force-mp3>
+#EXTINF:0,Only Hits K-Pop
+/http/kpop.onlyhit.us/play<endpath><force-mp3>
+#EXTINF:0,Otaku Music Radio
+/http/kathy.torontocast.com:2880/1.mp3<endpath><force-mp3>
+#EXTINF:0,Purepure
+/http/purepure.stream.laut.fm/purepure<endpath><force-mp3>
+#EXTINF:0,Radio Anime Nexus
+/http/cast.animenexus.net/radio/8000/animenexus<endpath><force-mp3>
+#EXTINF:0,Radio Anime Para Ti
+/http/stream.zeno.fm/acnhrkt8c4duv<endpath><force-mp3>
+#EXTINF:0,Radio Power Kpop
+/http/stream.zeno.fm/ftc8ugluevmvv<endpath><force-mp3>
+#EXTINF:0,Japanradio
+/http/vocaloid.radioca.st/stream<endpath><force-mp3>
+#EXTINF:0,Uber K-Pop
+/http/drive.uber.radio/uber/sportifykpop/icecast.audio<endpath><force-mp3>
+#EXTINF:0,Vocaloid Radio Stream
+/http/onlineradiobox.com/json/jp/vocaloidradio/play?platform=web<endpath><force-mp3>
+#EXTINF:0,Otaku no Radio
+/http/onlineradiobox.com/json/us/otakunoradio/play?platform=web<endpath><force-mp3>
+#EXTINF:0,Yggdrasil Radio
+/http/onlineradiobox.com/json/us/yggdrasil/play?platform=web<endpath><force-mp3>

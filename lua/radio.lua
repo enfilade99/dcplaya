@@ -315,9 +315,139 @@ function radio_open_dir(r, path, is_list)
    end
 end
 
+-- ----------------------------------------------------------------------
+-- Big station lists live on the disc as one small file per folder
+-- (extra/stations/idx.txt lists them). Only the open folder is in memory,
+-- so pictures still find a big enough block of memory to load.
+-- ----------------------------------------------------------------------
+radio_idx_dir = home .. "../extra/stations/"
+
+function radio_load_idx(r)
+   local file = openfile(radio_idx_dir .. "idx.txt", "r")
+   if not file then return end
+   local cr = strchar(13)
+   local idx, last = { n = 0 }, nil
+   local total = 0
+   local line = read(file)
+   while line do
+      line = gsub(line, cr, "")
+      local a, b, k, nm, cnt, fn = strfind(line, "^(%a)\t([^\t]*)\t(%d+)\t?(.*)$")
+      if k == "G" then
+	 last = { name = nm, count = tonumber(cnt), file = (fn ~= "" and fn) or nil,
+		  parts = { n = 0 } }
+	 tinsert(idx, last)
+	 total = total + last.count
+      elseif k == "P" and last then
+	 tinsert(last.parts, { name = nm, count = tonumber(cnt), file = fn })
+      end
+      line = read(file)
+   end
+   closefile(file)
+   if getn(idx) > 0 then r.idx, r.idx_total = idx, total end
+end
+
+-- every station file with its size, for "Surprise me"
+function radio_idx_files(g)
+   local out = { n = 0 }
+   local i
+   if g.file then tinsert(out, { file = g.file, count = g.count }) end
+   for i = 1, getn(g.parts or {}) do tinsert(out, g.parts[i]) end
+   return out
+end
+
+function radio_open_file(name)
+   local list = radio_load_list(radio_idx_dir .. name)
+   collectgarbage()
+   return list
+end
+
+function radio_idx_genres(r)
+   local out = { n = 0 }
+   local all = { n = 0 }
+   local i, k
+   for i = 1, getn(r.idx) do
+      local f = radio_idx_files(r.idx[i])
+      for k = 1, getn(f) do tinsert(all, f[k]) end
+   end
+   tinsert(out, { name = "Search all stations", kind = "find" })
+   tinsert(out, { name = "Surprise me : any station", kind = "random",
+		  files = all })
+   for i = 1, getn(r.idx) do
+      local g = r.idx[i]
+      tinsert(out, { name = format("%s  (%d)", g.name, g.count), kind = "genre",
+		     lazy = g })
+   end
+   r.st_nfold = getn(r.idx)
+   r.st_folders = out
+   return out
+end
+
+-- fill a folder when it is opened
+function radio_fill_folder(item)
+   local g = item.lazy
+   if not g or item.items then return end
+   local list = { n = 0 }
+   if item.part then
+      tinsert(list, { name = "Surprise me : random station", kind = "random" })
+      local st = radio_open_file(item.part)
+      local i
+      for i = 1, getn(st) do tinsert(list, st[i]) end
+      list[1].pool = list
+   else
+      tinsert(list, { name = "Surprise me : random station", kind = "random",
+		      files = radio_idx_files(g) })
+      if g.file then
+	 local st = radio_open_file(g.file)
+	 local i
+	 for i = 1, getn(st) do tinsert(list, st[i]) end
+      end
+      local i
+      for i = 1, getn(g.parts) do
+	 local p = g.parts[i]
+	 tinsert(list, { name = format("%s  (%d)", p.name, p.count),
+			 kind = "genre", lazy = g, part = p.file })
+      end
+   end
+   item.items = list
+end
+
+-- search : read the stations file by file, keep only what matches
+function radio_find_scan(r)
+   if not r.find or not r.idx then return end
+   local q = strlower(r.find.q)
+   local res = { n = 0 }
+   tinsert(res, { name = "Type here to search", kind = "findkb" })
+   r.find.count = 0
+   if strlen(q) > 0 then
+      local i, k
+      for i = 1, getn(r.idx) do
+	 local f = radio_idx_files(r.idx[i])
+	 for k = 1, getn(f) do
+	    local st = radio_load_list(radio_idx_dir .. f[k].file)
+	    local j
+	    for j = 1, getn(st) do
+	       if strfind(strlower(st[j].name), q, 1, 1) then
+		  tinsert(res, st[j])
+	       end
+	       if getn(res) > 300 then break end
+	    end
+	    if getn(res) > 300 then break end
+	 end
+	 if getn(res) > 300 then break end
+      end
+      r.find.count = getn(res) - 1
+   end
+   r.st_genre.items = res
+   r.pos[1], r.top[1] = ((getn(res) > 1) and 2) or 1, 1
+   radio_clamp(r)
+   collectgarbage()
+   r.dirty = 1
+end
+
 -- Stations in genre folders (#GENRE: lines in radio.m3u).
 function radio_genres(r)
    if r.st_folders then return r.st_folders end
+   if r.idx then return radio_idx_genres(r) end
    local f = { n = 0 }
    local by = {}
    local i
@@ -394,6 +524,17 @@ function radio_find_open(r)
 end
 
 function radio_find_update(r)
+   if r.idx then
+      -- the stations are on the disc : search after a short pause in typing
+      r.find.wait = 0.8
+      if strlen(r.find.q) == 0 then r.find.wait = 0.01 end
+      if not r.st_genre.items or getn(r.st_genre.items) == 0 then
+	 r.st_genre.items = { n = 0 }
+	 tinsert(r.st_genre.items, { name = "Type here to search", kind = "findkb" })
+      end
+      r.busy = (strlen(r.find.q) > 0 and "Searching ...") or nil
+      return
+   end
    local q = strlower(r.find.q)
    local res = { n = 0 }
    tinsert(res, { name = "Type here to search", kind = "findkb" })
@@ -415,7 +556,18 @@ function radio_find_update(r)
    radio_clamp(r)
 end
 
-function radio_surprise(r, pool)
+function radio_surprise(r, pool, files)
+   if files and getn(files) > 0 then
+      -- pick a file by its size, then a station in it
+      if not r.seeded then randomseed(r.trig_n or 7) r.seeded = 1 end
+      local tot, i = 0, 0
+      for i = 1, getn(files) do tot = tot + (files[i].count or 1) end
+      local x = random(max(tot, 1))
+      for i = 1, getn(files) do
+	 x = x - (files[i].count or 1)
+	 if x <= 0 then pool = radio_open_file(files[i].file) break end
+      end
+   end
    pool = pool or r.st
    if not r.seeded then randomseed(r.trig_n or 7) r.seeded = 1 end
    local n = getn(pool)
@@ -574,9 +726,34 @@ function radio_set_background(r, name)
    if pick.file then
       background:set_color(color_new(1, 1, 1, 1))
       r.mo_b = 1
-      if not background:set_texture(pick.file, "scale") then
+      -- The picture is unpacked into one big block of memory, and with
+      -- thousands of stations loaded there is no free block that big.
+      -- So : drop the station list, load the picture, read the list again.
+      local reload
+      if r.st and getn(r.st) > 300 then
+	 reload = 1
+	 r.st, r.st_folders, r.st_genre, r.gstack, r.find = nil, nil, nil, nil, nil
+	 if r.queue and not (r.now and r.now.kind == "file") then
+	    r.queue, r.qpos = nil, nil
+	 end
+      end
+      collectgarbage()
+      local ok = background:set_texture(pick.file, "scale")
+      if reload and not r.idx then
+	 r.st = radio_load_list(radio_list_filename)
+	 if r.pos and r.top then r.pos[1], r.top[1] = 1, 1 end
+	 if r.now and r.now.kind == "station" and r.now.url then
+	    local k = radio_find_url(r.st, r.now.url)
+	    if k then r.queue, r.qpos = r.st, k end
+	 end
+      end
+      if not ok then
 	 -- the picture did not load : back to the original
+	 local used = gcinfo and gcinfo()
+	 radio_toast(r, format("%s did not load (memory %s KB)", pick.name,
+			       tostring(used or "?")))
 	 r.bg = b[2].name
+	 collectgarbage()
 	 background:set_texture(b[2].file, "scale")
       end
    else
@@ -782,11 +959,12 @@ function radio_activate(r)
    elseif item.kind == "genre" then
       r.gstack = r.gstack or { n = 0 }
       tinsert(r.gstack, { r.st_genre, r.pos[1], r.top[1] })
+      if item.lazy then radio_fill_folder(item) end
       r.st_genre = item
       r.pos[1], r.top[1] = 1, 1
       r.search = nil
    elseif item.kind == "random" then
-      radio_surprise(r, item.pool)
+      radio_surprise(r, item.pool, item.files)
    elseif item.kind == "find" then
       radio_find_open(r)
       r.search = nil
@@ -819,6 +997,7 @@ function radio_back(r)
 	 if r.chat then r.chat.osk_on = nil end
       end
       local h = r.gstack and tremove(r.gstack)
+      if r.st_genre.lazy then r.st_genre.items = nil collectgarbage() end
       if h then
 	 r.st_genre, r.pos[1], r.top[1] = h[1], h[2], h[3]
       else
@@ -970,6 +1149,8 @@ function radio_menu_build(r, id, arg)
       tinsert(it, { name = "Network settings", val = net, act = "net" })
       tinsert(it, { name = "Background", val = r.bg or "Original",
 		 sub = "bg" })
+      tinsert(it, { name = "Background motion",
+		 val = radio_motion_names[(r.motion or 1) + 1], sub = "motion" })
       tinsert(it, { name = "Visualizer", val = r.vis_name or "off",
 		 sub = "vis" })
       local vcur = (vmu_set_visual and vmu_set_visual(-1)) or 2
@@ -1015,6 +1196,11 @@ function radio_menu_build(r, id, arg)
       tinsert(it, { name = "Ask before writing",
 		 val = radio_yesno(not vmu_never_confirm_write),
 		 act = "vmuconf" })
+   elseif id == "motion" then
+      for i = 1, getn(radio_motion_names) do
+	 tinsert(it, { name = radio_motion_names[i], act = "setmotion",
+		    arg = i - 1, on = ((r.motion or 1) == i - 1) })
+      end
    elseif id == "vmuvis" then
       local names = radio_vmu_names
       local cur = (vmu_set_visual and vmu_set_visual(-1)) or 2
@@ -1147,6 +1333,10 @@ function radio_menu_do(r, dir)
       if net_connect_dialog then radio_dialog(r, net_connect_dialog) end
    elseif act == "setbg" then
       radio_ask_background(r, item.arg)
+   elseif act == "setmotion" then
+      r.motion = item.arg
+      r.fav_changed = 1
+      radio_toast(r, "Background motion : " .. radio_motion_names[r.motion + 1])
    elseif act == "setvis" then
       r.vis_tries = 0
       radio_apply_visual(r, item.arg)
@@ -1471,7 +1661,7 @@ function radio_draw_browse(r)
    elseif r.st_genre then
       head = gsub(r.st_genre.name, "  %(%d+%)$", "") .. " : B to go back,  L / R jump by letter"
    elseif getn(radio_genres(r)) > 1 then
-      head = format("%d stations in %d genres", getn(r.st), r.st_nfold or n)
+      head = format("%d stations in %d genres", r.idx_total or getn(r.st), r.st_nfold or n)
    else
       head = format("%d stations", n)
    end
@@ -2191,6 +2381,14 @@ function radio_update(r, frametime)
 	 r.dirty = 1
       end
    end
+   if r.find and r.find.wait then
+      r.find.wait = r.find.wait - frametime
+      if r.find.wait <= 0 then
+	 r.find.wait = nil
+	 r.busy = nil
+	 radio_find_scan(r)
+      end
+   end
    radio_motion(r, frametime)
    radio_mouse(r, frametime)
    radio_triggers(r)
@@ -2473,7 +2671,12 @@ function radio_create(owner)
    dl_set_trans(r.ofront, mat_trans(0, 0, radio_z + 26))
    dl_set_trans(r.oback, mat_trans(0, 0, radio_z + 26))
    radio_make_cursor(r)
-   r.st = radio_load_list(radio_list_filename)
+   radio_load_idx(r)
+   if r.idx then
+      r.st = { n = 0 }
+   else
+      r.st = radio_load_list(radio_list_filename)
+   end
    r.st_folders, r.st_genre, r.gstack, r.find = nil, nil, nil, nil
    radio_load_cfg(r)
    if rchat_init then rchat_init(r) end

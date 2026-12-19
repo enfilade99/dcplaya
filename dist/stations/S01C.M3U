@@ -1,0 +1,232 @@
+#EXTINF:0,Philly's Jammin Oldies
+/http/onlineradiobox.com/json/us/jamminoldies/play?platform=web<endpath><force-mp3>
+#EXTINF:0,Pigpen Radio
+/http/azuracast.spollin.net:8000/radio.mp3<endpath><force-mp3>
+#EXTINF:0,Play.
+/http/listen.radioking.com/radio/224293/stream/267754<endpath><force-mp3>
+#EXTINF:0,Pool FM
+/http/radios.poolwebwork.com.br/8010/stream<endpath><force-mp3>
+#EXTINF:0,Popschlager
+/http/popschlager.stream.laut.fm/popschlager<endpath><force-mp3>
+#EXTINF:0,powerfm.org
+/http/eu.ec2.powerfm.org:8000/powerfm.mp3<endpath><force-mp3>
+#EXTINF:0,Powermix FM
+/http/cast.iplayradio.net/radio/9500/stream<endpath><force-mp3>
+#EXTINF:0,Psybient Sunset on MixLive.net
+/http/listen.openstream.co/6517/audio<endpath><force-mp3>
+#EXTINF:0,Psyndora Psytrance
+/http/cast.magicstreams.gr:9111/stream.mp3<endpath><force-mp3>
+#EXTINF:0,psyradio * fm - progressive
+/http/streamer.psyradio.org:8010/listen.mp3<endpath><force-mp3>
+#EXTINF:0,PULSE 87 New York
+/http/s2.yesstreaming.net:17039/PULSE-87<endpath><force-mp3>
+#EXTINF:0,PulsRadio DANCE
+/http/pool1.pulsradio.org/pulsHD.mp3<endpath><force-mp3>
+#EXTINF:0,Q-dance
+/http/playerservices.streamtheworld.com/api/livestream-redirect/Q_DANCE.mp3<endpath><force-mp3>
+#EXTINF:0,Radio AIR TOUCH
+/http/c8.radioboss.fm:18133/radioairtouch<endpath><force-mp3>
+#EXTINF:0,Radio Attacke
+/http/176.9.148.80:8400/stream1<endpath><force-mp3>
+#EXTINF:0,Radio Deejay
+/http/c2.hostingcentar.com/streams/radiodj/<endpath><force-mp3>
+#EXTINF:0,Radio Energy
+/http/eu.stream4cast.com/proxy/energyfm/stream<endpath><force-mp3>
+#EXTINF:0,Radio FelicitaSoviet disco
+/http/stream.zeno.fm/25hr25hz1tzuv<endpath><force-mp3>
+#EXTINF:0,Radio Fox4You
+/http/85.25.217.22:8100/stream/1/<endpath><force-mp3>
+#EXTINF:0,Radio Italo Disco Net by alenmilky
+/http/65.21.202.84:8356/stream<endpath><force-mp3>
+#EXTINF:0,Radio Italo4you
+/http/onlineradiobox.com/json/pl/onelive/play?platform=web<endpath><force-mp3>
+#EXTINF:0,Radio Kamchatka Live Dance
+/http/radio.kamchatkalive.ru:8103/dance<endpath><force-mp3>
+#EXTINF:0,Radio MRS
+/http/play.radiomrs.com:7494/stream.mp3<endpath><force-mp3>
+#EXTINF:0,Radio Nachtflug
+/http/server26265.streamplus.de/stream/1/<endpath><force-mp3>
+#EXTINF:0,Radio No Rest
+/http/server7.streamserver24.com:31504/stream/1/<endpath><force-mp3>
+#EXTINF:0,RADIO NOVA
+/http/149.13.0.81/nova128<endpath><force-mp3>
+#EXTINF:0,Radio Party Groove
+/http/stream15.top-ix.org/partygroove<endpath><force-mp3>
+#EXTINF:0,Radio Play Emotions - Music for work and
+/http/www.shoutcastitalia.com/proxy/playemotions?mp=/stream<endpath><force-mp3>
+#EXTINF:0,Radio SPB1
+/http/listen2.myradio24.com:9000/2666<endpath><force-mp3>
+#EXTINF:0,Radio Stad Den Haag
+/http/94.228.133.3/stream/1/<endpath><force-mp3>
+#EXTINF:0,RADIO STAR POWER MUSIQUE
+/http/listen.radioking.com/radio/178591/stream/220252<endpath><force-mp3>
+#EXTINF:0,RADIO STUDIO DANCE
+/http/nr9.newradio.it:9630/stream<endpath><force-mp3>
+#EXTINF:0,Radio TOP80s (TOP Eighties)
+/http/onlineradiobox.com/json/pl/top80s/play?platform=web<endpath><force-mp3>
+#EXTINF:0,Radio Tx
+/http/janus.shoutca.st:8675/stream<endpath><force-mp3>
+#EXTINF:0,RadioActive FM
+/http/stream.radioactivefm.co.uk/listen/radioactive_fm/radio.mp3<endpath><force-mp3>
+#EXTINF:0,RadioFTB.net - Dance, Club, Hands Up, Ho
+/http/onlineradiobox.com/json/pl/ftbclub/play?platform=web<endpath><force-mp3>
+#EXTINF:0,RadioFTB.net - Dance,Disco Polo 90s
+/http/play.radioftb.net:8022/stream/1/<endpath><force-mp3>
+#EXTINF:0,RadioFTB.net - Flash FM
+/http/play.radioftb.net:8008/stream/1/<endpath><force-mp3>
+#EXTINF:0,RadioParty.pl - KANAL HOUSE
+/http/s2.radioparty.pl:8015/house<endpath><force-mp3>
+#EXTINF:0,Rdio Gko
+/http/listen.radioking.com/radio/389995/stream/441559<endpath><force-mp3>
+#EXTINF:0,Retro Electro
+/http/das-edge17-live365-dal02.cdnstream.com/a21726<endpath><force-mp3>
+#EXTINF:0,Riddim1 Radio
+/http/us2.internet-radio.com/proxy/riddim1radio?mp=%2Fstream<endpath><force-mp3>
+#EXTINF:0,RMCDiscoFunk
+/http/icy.unitedradio.it/rmcweb025<endpath><force-mp3>
+#EXTINF:0,RTR1 Gayworld
+/http/rtr1-gayworld.stream.laut.fm/rtr1-gayworld<endpath><force-mp3>
+#EXTINF:0,Sallys Radio Club
+/http/apollo.rserve.de:9986/<endpath><force-mp3>
+#EXTINF:0,Schwarzeszene
+/http/stream.laut.fm/schwarzeszene?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Sensimedia Bass Radio
+/http/sensibass.radioca.st/<endpath><force-mp3>
+#EXTINF:0,Sensimedia Dancehall Radio
+/http/sensidancehall.radioca.st/<endpath><force-mp3>
+#EXTINF:0,Silks
+/http/silks.stream.laut.fm/silks<endpath><force-mp3>
+#EXTINF:0,smoothjazzclubmix.com
+/http/das-edge12-live365-dal02.cdnstream.com/a69598<endpath><force-mp3>
+#EXTINF:0,SomaFM The Trip - Progressive
+/http/ice1.somafm.com/thetrip-128-mp3<endpath><force-mp3>
+#EXTINF:0,soul central radio
+/http/onlineradiobox.com/json/uk/soulcentral/play?platform=web<endpath><force-mp3>
+#EXTINF:0,Soulstation
+/http/soulstation.stream.laut.fm/soulstation?t302=2018-11-14_13-20-33\u0026uuid=c40583c9-b356-41a3-a04d-68b8c9b7d82e<endpath><force-mp3>
+#EXTINF:0,Soundstorm Radio
+/http/stream.soundstorm-radio.com:8000/<endpath><force-mp3>
+#EXTINF:0,Spectrum Classic Disco
+/http/eu8.fastcast4u.com/proxy/spectrumdisco?mp=/1<endpath><force-mp3>
+#EXTINF:0,SSRadio
+/http/ssradiol.radioca.st/listen.mp3<endpath><force-mp3>
+#EXTINF:0,Starter Bangaz
+/http/streaming.starterfm.com/radio/8020/bangaz192<endpath><force-mp3>
+#EXTINF:0,Starter FM
+/http/streaming.starterfm.com/radio/8010/starter192<endpath><force-mp3>
+#EXTINF:0,Studio 107 Milano
+/http/listen.radioking.com/radio/412570/stream/465286<endpath><force-mp3>
+#EXTINF:0,Studio Dance
+/http/stream.laut.fm/studiodance?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Sub FM
+/http/subfm.radioca.st/Sub.FM<endpath><force-mp3>
+#EXTINF:0,Sunny Beach-Radio
+/http/sunny-beachradio.stream.laut.fm/sunny-beachradio<endpath><force-mp3>
+#EXTINF:0,Super-Radio Dance
+/http/misato.ru-hoster.com:8006/stream<endpath><force-mp3>
+#EXTINF:0,SuperDj Rdi - Neked Zenlnk - superdjradi
+/http/s03.diazol.hu:35152/stream<endpath><force-mp3>
+#EXTINF:0,Synth and House
+/http/das-edge11-live365-dal03.cdnstream.com/a65983<endpath><force-mp3>
+#EXTINF:0,Synthetic FM The New Italo generation so
+/http/stream.syntheticfm.com:8030/radio.mp3<endpath><force-mp3>
+#EXTINF:0,Techno Revival
+/http/stream.laut.fm/techno-revival?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Techno.FM
+/http/stream.techno.fm/radio.mp3<endpath><force-mp3>
+#EXTINF:0,Tekno1 Radio
+/http/tekno1.radioca.st/<endpath><force-mp3>
+#EXTINF:0,The Disco Palace
+/http/broadcast.miami/proxy/thediscopalace?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise
+/http/broadcast.miami/proxy/thediscoparadise?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - Atlantic
+/http/broadcast.miami/proxy/atlantic?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - BMG
+/http/broadcast.miami/proxy/bmg?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - Casablanca
+/http/broadcast.miami/proxy/casablanca?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - Columbia
+/http/broadcast.miami/proxy/columbia?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - Concord
+/http/broadcast.miami/proxy/concord?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - Indie Disco
+/http/broadcast.miami/proxy/indiedisco?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - Italo Disco
+/http/broadcast.miami/proxy/italodisco?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - Motown
+/http/broadcast.miami/proxy/motown?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - Polydor
+/http/broadcast.miami/proxy/polydor?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - Prelude
+/http/broadcast.miami/proxy/prelude?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - RCA
+/http/broadcast.miami/proxy/rca?mp=/stream<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - Salsoul
+/http/broadcast.miami/proxy/salsoul?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - Solar
+/http/broadcast.miami/proxy/solar?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - T.K. Disco
+/http/broadcast.miami/proxy/tkdisco?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - Unidisco
+/http/broadcast.miami/proxy/unidisco?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - Warner Bros
+/http/broadcast.miami/proxy/warnerbros?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Paradise - West End
+/http/broadcast.miami/proxy/westend?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Disco Planet
+/http/broadcast.miami/proxy/thediscoplanet?mp=/stream/<endpath><force-mp3>
+#EXTINF:0,The Edge 105 FM
+/http/listen.radioking.com/radio/331171/stream/387835<endpath><force-mp3>
+#EXTINF:0,The Funky Channel
+/http/cast3.asurahosting.com/proxy/breakou1/stream<endpath><force-mp3>
+#EXTINF:0,The Groove
+/http/uk7.internet-radio.com/proxy/simonyates44?mp=/stream<endpath><force-mp3>
+#EXTINF:0,The Lynx Disco Classics
+/http/disco-lynxradio.radioca.st/stream<endpath><force-mp3>
+#EXTINF:0,The Oldies Warehouse
+/http/das-edge12-live365-dal02.cdnstream.com/a44590<endpath><force-mp3>
+#EXTINF:0,The Original Pirates
+/http/traxfm.radioca.st/stream<endpath><force-mp3>
+#EXTINF:0,Timedance FM
+/http/stream.laut.fm/timedance-fm<endpath><force-mp3>
+#EXTINF:0,TOPDISCO RADIO HQ
+/http/antares.dribbcast.com/proxy/topdiscoradio?mp=/stream<endpath><force-mp3>
+#EXTINF:0,Trance Athena Radio
+/http/cast.streams.ovh:8008/<endpath><force-mp3>
+#EXTINF:0,Trancetechnique UK Radio - Finest Trance
+/http/onlineradiobox.com/json/uk/trancetechnique/play?platform=web<endpath><force-mp3>
+#EXTINF:0,TrenTMix Radio
+/http/listen.radioking.com/radio/154750/stream/195373<endpath><force-mp3>
+#EXTINF:0,Tropiques FM
+/http/www.radioking.com/play/tropiques-fm<endpath><force-mp3>
+#EXTINF:0,Tuga FM
+/http/stream.laut.fm/tugafm<endpath><force-mp3>
+#EXTINF:0,uber/easylighthouse
+/http/nl4.mystreaming.net/uber/easylighthouse/icecast.audio<endpath><force-mp3>
+#EXTINF:0,UNDR
+/http/stream.rcs.revma.com/cmrzxrv3q98uv<endpath><force-mp3>
+#EXTINF:0,Uradio - Trance
+/http/stream.zeno.fm/n8yr1d9g9whvv<endpath><force-mp3>
+#EXTINF:0,Uturn Radio: Dubstep Music
+/http/listen.uturnradio.com/dubstep<endpath><force-mp3>
+#EXTINF:0,Vintage Obscura Radio
+/http/radio.vintageobscura.net/stream<endpath><force-mp3>
+#EXTINF:0,VIPradio Dance
+/http/usa11.fastcast4u.com/proxy/vipdance?mp=/1<endpath><force-mp3>
+#EXTINF:0,VirtualDJ Radio :: ClubZone :: Channel 1
+/http/virtualdjradio.com:8500/stream.mp3<endpath><force-mp3>
+#EXTINF:0,VirtualDJ Radio :: PowerBase:: Channel 4
+/http/virtualdjradio.com:8000/channel4.mp3<endpath><force-mp3>
+#EXTINF:0,w-hits Radio
+/http/ecmanager4.pro-fhi.net:2490/stream<endpath><force-mp3>
+#EXTINF:0,Warm
+/http/stream05.warm.fm:9002/warm<endpath><force-mp3>
+#EXTINF:0,www.depechemode.be Radio
+/http/c2.radioboss.fm:18494/stream<endpath><force-mp3>
+#EXTINF:0,Yaadlinks Radio UK
+/http/s19.myradiostream.com/:14050/<endpath><force-mp3>
+#EXTINF:0,Yellow.radio
+/http/yellowradio.ice.infomaniak.ch/yellowradio.mp3<endpath><force-mp3>
+#EXTINF:0,Your City Radio
+/http/c28.radioboss.fm:18234/stream<endpath><force-mp3>

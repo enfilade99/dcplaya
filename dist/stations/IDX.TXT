@@ -1,0 +1,35 @@
+G	Christmas	89	S00.M3U
+G	Trance & Dance	350	
+P	11  to  DI	117	S01A.M3U
+P	DI  to  PA	117	S01B.M3U
+P	PH  to  YO	116	S01C.M3U
+G	IDM & Electronica	10	S02.M3U
+G	Chill & Ambient	98	S03.M3U
+G	Hip Hop & R&B	154	S04.M3U
+G	Video Game Music	27	S05.M3U
+G	Anime, J-Pop & K-Pop	46	S06.M3U
+G	Rock & Metal	275	
+P	RA  to  DO	92	S07A.M3U
+P	DO  to  RA	92	S07B.M3U
+P	RA  to  ZI	91	S07C.M3U
+G	Pop & Hits	189	S08.M3U
+G	80s, 90s & Oldies	204	S09.M3U
+G	Jazz, Classical & More	170	S10.M3U
+G	Country & Folk	43	S11.M3U
+G	World	66	S12.M3U
+G	Soundtracks & Games	21	S13.M3U
+G	Talk & News	86	S14.M3U
+G	Christian & Gospel	32	S15.M3U
+G	Mixed & Variety	1346	
+P	EB  to  AS	113	S16A.M3U
+P	AS  to  CO	113	S16B.M3U
+P	CR  to  ER	113	S16C.M3U
+P	ER  to  ER	113	S16D.M3U
+P	ER  to  HI	113	S16E.M3U
+P	HI  to  LA	113	S16F.M3U
+P	LA  to  ON	113	S16G.M3U
+P	ON  to  RA	113	S16H.M3U
+P	RA  to  RA	113	S16I.M3U
+P	RA  to  SO	113	S16J.M3U
+P	SO  to  UN	113	S16K.M3U
+P	UN  to  ZW	103	S16L.M3U

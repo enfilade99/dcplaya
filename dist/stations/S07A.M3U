@@ -1,0 +1,184 @@
+#EXTINF:0,((( radio RETRO )))
+/http/onlineradiobox.com/json/pe/retro/play?platform=web<endpath><force-mp3>
+#EXTINF:0,/rouge-latino-128
+/http/rouge-latino.ice.infomaniak.ch/rouge-latino-128.mp3<endpath><force-mp3>
+#EXTINF:0,/rouge-madeinfrance-128
+/http/rouge-madeinfrance.ice.infomaniak.ch/rouge-madeinfrance-128<endpath><force-mp3>
+#EXTINF:0,0 N - Classic Rock on Radio
+/http/0n-classicrock.radionetz.de/0n-classicrock.mp3<endpath><force-mp3>
+#EXTINF:0,0 N - Gothic on Radio
+/http/0n-gothic.radionetz.de/0n-gothic.mp3<endpath><force-mp3>
+#EXTINF:0,0 N - Rock on Radio
+/http/0n-rock.radionetz.de/0n-rock.mp3<endpath><force-mp3>
+#EXTINF:0,1 A - Classic Rock von 1A Radio
+/http/1a-classicrock.radionetz.de/1a-classicrock.mp3<endpath><force-mp3>
+#EXTINF:0,1 A - Deutsch Pop von 1A Radio
+/http/1a-deutschpop.radionetz.de/1a-deutschpop.mp3<endpath><force-mp3>
+#EXTINF:0,1 A - NDW (Neue Deutsche Welle) von 1A R
+/http/1a-ndw.radionetz.de/1a-ndw.mp3<endpath><force-mp3>
+#EXTINF:0,1 A - Rock von 1A Radio
+/http/1a-rock.radionetz.de/1a-rock.mp3<endpath><force-mp3>
+#EXTINF:0,1 A - Schlager Gold von 1A Radio
+/http/1a-schlagergold.radionetz.de/1a-schlagergold.mp3<endpath><force-mp3>
+#EXTINF:0,1.FM - Alternative Rock X Hits Radio
+/http/strmreg.1.fm/x_mobile_mp3<endpath><force-mp3>
+#EXTINF:0,1.FM 90s Alternative
+/http/strmreg.1.fm/partyzone90s_mobile_mp3<endpath><force-mp3>
+#EXTINF:0,1.FM Classic Rock
+/http/strmreg.1.fm/crock_mobile_mp3<endpath><force-mp3>
+#EXTINF:0,1.FM Rock Classics Radio
+/http/strmreg.1.fm/rockclassics_mobile_mp3<endpath><force-mp3>
+#EXTINF:0,1.FM Samba Rock Radio
+/http/strmreg.1.fm/sambarock_mobile_mp3<endpath><force-mp3>
+#EXTINF:0,104fm
+/http/sr1.publicssl.net/srv/8004/live<endpath><force-mp3>
+#EXTINF:0,181.FM 90s Alternative
+/http/listen.181fm.com/181-90salt_128k.mp3<endpath><force-mp3>
+#EXTINF:0,181.FM Rock 40 (Rock n Roll)
+/http/listen.181fm.com/181-rock40_128k.mp3<endpath><force-mp3>
+#EXTINF:0,181.FM The Rock! (Hard Rock)
+/http/listen.181fm.com/181-hardrock_128k.mp3<endpath><force-mp3>
+#EXTINF:0,2000 FM - Alternative Rock
+/http/bigrradio.cdnstream1.com/5101_128<endpath><force-mp3>
+#EXTINF:0,2000 FM - Hard Rock
+/http/bigrradio.cdnstream1.com/5104_128<endpath><force-mp3>
+#EXTINF:0,90 FM (www.90fm.es) MALAGA ANDALUCIA ESP
+/http/185.23.192.118:8010/<endpath><force-mp3>
+#EXTINF:0,90s Radio
+/http/90s.stream.laut.fm/90s<endpath><force-mp3>
+#EXTINF:0,91 Rock
+/http/servidor40.brlogic.com:8044/live<endpath><force-mp3>
+#EXTINF:0,92.5 The River
+/http/72.13.83.130:8010/stream.mp3<endpath><force-mp3>
+#EXTINF:0,95.1 The Fox
+/http/playerservices.streamtheworld.com/api/livestream-redirect/WXFXFM.mp3<endpath><force-mp3>
+#EXTINF:0,A33Revoluciones
+/http/onlineradiobox.com/json/co/a33revolucionesenelrock/play?platform=web<endpath><force-mp3>
+#EXTINF:0,Abyss
+/http/abyss.stream.laut.fm/abyss<endpath><force-mp3>
+#EXTINF:0,AceRadio-90s Alternative Rock
+/http/bigrradio.cdnstream1.com/5107_128<endpath><force-mp3>
+#EXTINF:0,AceRadio-The Classic Rock Channel
+/http/bigrradio.cdnstream1.com/5118_128<endpath><force-mp3>
+#EXTINF:0,AceRadio-The Hard Rock Channel
+/http/bigrradio.cdnstream1.com/5120_128<endpath><force-mp3>
+#EXTINF:0,AceRadio-The Super Rock Mix
+/http/bigrradio.cdnstream1.com/5126_128<endpath><force-mp3>
+#EXTINF:0,Acid Flashback Radio
+/http/canada1.reliastream.com/proxy/afr/stream<endpath><force-mp3>
+#EXTINF:0,Alex FM
+/http/stream.laut.fm/alexfm<endpath><force-mp3>
+#EXTINF:0,ALLZIC GOTHIC
+/http/allzic27.ice.infomaniak.ch/allzic27.mp3<endpath><force-mp3>
+#EXTINF:0,ALLZIC HARDROCK
+/http/allzic18.ice.infomaniak.ch/allzic18.mp3<endpath><force-mp3>
+#EXTINF:0,ALterna Fm
+/http/sp.radiosonline.xyz/8202/stream<endpath><force-mp3>
+#EXTINF:0,Alternative
+/http/playerservices.streamtheworld.com/api/livestream-redirect/977_ALTERN.mp3<endpath><force-mp3>
+#EXTINF:0,ALTQ Radio Indie LGBT Queer
+/http/das-edge17-live365-dal02.cdnstream.com/a03365<endpath><force-mp3>
+#EXTINF:0,ANDYS 80S - The Rarest New Wave 80s Musi
+/http/lin1.san.fast-serv.com:9844/<endpath><force-mp3>
+#EXTINF:0,Babymetal Radio | Siempre a tu lado
+/http/stream.zeno.fm/fvqayaa0k2zuv<endpath><force-mp3>
+#EXTINF:0,Bar Legend Radio
+/http/solid24.streamupsolutions.com/proxy/nilxzqeg?mp=/type=mp3<endpath><force-mp3>
+#EXTINF:0,Bates FM - Classic Rock
+/http/bigrradio.cdnstream1.com/5133_128<endpath><force-mp3>
+#EXTINF:0,Bates FM - Hard Rock
+/http/bigrradio.cdnstream1.com/5135_128<endpath><force-mp3>
+#EXTINF:0,Beatdownx
+/http/beatdownx.stream.laut.fm/beatdownx<endpath><force-mp3>
+#EXTINF:0,Best Net Radio - 80s Metal
+/http/bigrradio.cdnstream1.com/5146_128<endpath><force-mp3>
+#EXTINF:0,Best Net Radio - 90s Alternative Rock
+/http/bigrradio.cdnstream1.com/5147_128<endpath><force-mp3>
+#EXTINF:0,BIG CACTUS COUNTRY RADIO Country Music &
+/http/radio10.pro-fhi.net/radio/9038/stream.mp3<endpath><force-mp3>
+#EXTINF:0,Big R Radio - 100.3 The Rock Mix
+/http/das-edge17-live365-dal02.cdnstream.com/a75424<endpath><force-mp3>
+#EXTINF:0,BigR - 100.5 Classic Rock
+/http/bigrradio.cdnstream1.com/5171_128?listenerid=ea4ef9d7-dc2d-496b-9f18-5bbd5ca7923a&ampcb=937601.mp3<endpath><force-mp3>
+#EXTINF:0,BigR - 80s Metal FM
+/http/bigrradio.cdnstream1.com/5186_128?listenerid=ea4ef9d7-dc2d-496b-9f18-5bbd5ca7923a&ampcb=997633.mp3<endpath><force-mp3>
+#EXTINF:0,BigR - 90s Alternative Rock
+/http/bigrradio.cdnstream1.com/5187_128?listenerid=ea4ef9d7-dc2d-496b-9f18-5bbd5ca7923a&ampcb=999577.mp3<endpath><force-mp3>
+#EXTINF:0,BigR - Grunge FM
+/http/bigrradio.cdnstream1.com/5200_128<endpath><force-mp3>
+#EXTINF:0,BigR - Post Grunge Rock
+/http/bigrradio.cdnstream1.com/5203_128<endpath><force-mp3>
+#EXTINF:0,Blackstone Rocks
+/http/das-edge15-live365-dal02.cdnstream.com/a48100<endpath><force-mp3>
+#EXTINF:0,BloodStream Radio LTD
+/http/uk1.internet-radio.com/proxy/bloodstream?mp=/stream<endpath><force-mp3>
+#EXTINF:0,Blown
+/http/ais-sa2.cdnstream1.com/1370_128<endpath><force-mp3>
+#EXTINF:0,BOLLOCKS Rock & Metal Radio
+/http/onlineradiobox.com/json/mx/bollocksrockmeta/play?platform=web<endpath><force-mp3>
+#EXTINF:0,Born 79
+/http/born79.stream.laut.fm/born79<endpath><force-mp3>
+#EXTINF:0,Breakaway One
+/http/streaming10.hstbr.net:8154/live<endpath><force-mp3>
+#EXTINF:0,Bremen City Nights
+/http/bremencitynights.stream.laut.fm/bremencitynights<endpath><force-mp3>
+#EXTINF:0,Brutalnerd Radio
+/http/stream.laut.fm/brutalnerdradio?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Bubble-Radio
+/http/stream.laut.fm/bubble-radio?ref=radiode<endpath><force-mp3>
+#EXTINF:0,BurnFM - musik intensiv!
+/http/burnfm.radionetz.de/burn-fm.mp3<endpath><force-mp3>
+#EXTINF:0,Castle Of Darkness
+/http/stream.laut.fm/castle-of-darkness?ref=radiode<endpath><force-mp3>
+#EXTINF:0,CAYA Radio
+/http/www.tuneintoradio1.com/radio/8020/radio.mp3<endpath><force-mp3>
+#EXTINF:0,Cdigo Metal Radio
+/http/streaming.viphosting.cl/8012/stream<endpath><force-mp3>
+#EXTINF:0,Choice Classic Rock
+/http/streamer.radio.co/s66f2626b4/listen<endpath><force-mp3>
+#EXTINF:0,ChroniX | METALCORE
+/http/usa17.fastcast4u.com/proxy/chronixr?mp=/1<endpath><force-mp3>
+#EXTINF:0,Cia Rock
+/http/stream.laut.fm/cia-rock?ref=radiode<endpath><force-mp3>
+#EXTINF:0,CINEMUSIC
+/http/listen.radioking.com/radio/422/stream/62785<endpath><force-mp3>
+#EXTINF:0,Classic Hits 109 - The 70s and 80s
+/http/broadcast.classichits109.com/70s-90s<endpath><force-mp3>
+#EXTINF:0,Click Your Radio - Metal & Punk
+/http/kathy.torontocast.com:4245/stream<endpath><force-mp3>
+#EXTINF:0,Core
+/http/stream.laut.fm/core?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Core Mix
+/http/core-mix.stream.laut.fm/core-mix<endpath><force-mp3>
+#EXTINF:0,Covenant
+/http/stream.laut.fm/covenant?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Cumberland Classics KMP3
+/http/s40.myradiostream.com/13002/stream.mp3<endpath><force-mp3>
+#EXTINF:0,DanceandMore Live
+/http/systemweb-server3.de:10000/stream/2/<endpath><force-mp3>
+#EXTINF:0,Dancemix-Radio
+/http/stream.laut.fm/dancemixradio?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Dansbandskanalen Julmusik
+/http/onlineradiobox.com/json/se/dansbandskanalenjulmusik/play?platform=web<endpath><force-mp3>
+#EXTINF:0,Dark Metal-Radio
+/http/dark-metal-radio.stream.laut.fm/dark-metal-radio<endpath><force-mp3>
+#EXTINF:0,Dark Sound United
+/http/dark-sound-united.stream.laut.fm/dark-sound-united<endpath><force-mp3>
+#EXTINF:0,Dark Star FM
+/http/darkstarfm.stream.laut.fm/darkstarfm<endpath><force-mp3>
+#EXTINF:0,Darkdanceclub
+/http/stream.laut.fm/darkdanceclub?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Darklupu
+/http/stream.laut.fm/darklupu?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Darkmotion
+/http/stream.laut.fm/darkmotion?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Delicious Agony
+/http/deliciousagony.streamguys1.com/<endpath><force-mp3>
+#EXTINF:0,Diabolicmetalbox
+/http/stream.laut.fm/diabolicmetalbox?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Digitalis. Analog rock, digitally-affect
+/http/ice2.somafm.com/digitalis-128-mp3<endpath><force-mp3>
+#EXTINF:0,Docmodo
+/http/stream.laut.fm/docmodo?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Donath 1987
+/http/stream.laut.fm/donath1987?ref=radiode<endpath><force-mp3>

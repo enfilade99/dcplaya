@@ -1,0 +1,54 @@
+#EXTINF:0,Rainwave All
+/http/relay.rainwave.cc/all.mp3<endpath><force-mp3>
+#EXTINF:0,Chiptune
+/http/79.111.119.111:8000/chiptune<endpath><force-mp3>
+#EXTINF:0,Cookiegames
+/http/stream.laut.fm/cookiegames?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Laut Game FM
+/http/game.stream.laut.fm/game<endpath><force-mp3>
+#EXTINF:0,Game Tation
+/http/game-tation.stream.laut.fm/game-tation<endpath><force-mp3>
+#EXTINF:0,Gamecrash
+/http/stream.laut.fm/gamecrash?ref=radiode<endpath><force-mp3>
+#EXTINF:0,RMF Game Music 2
+/http/195.150.20.243:8000/rmf_gamemusic<endpath><force-mp3>
+#EXTINF:0,RMF Game Music
+/http/rs103-krk-cyfronet.rmfstream.pl/GAMEMUSIC<endpath><force-mp3>
+#EXTINF:0,GamePlay Radio
+/http/c22.radioboss.fm:18144/GamePlay<endpath><force-mp3>
+#EXTINF:0,Gamerecke
+/http/stream.laut.fm/gamerecke?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Gamernetfm
+/http/gamernetfm.stream.laut.fm/gamernetfm<endpath><force-mp3>
+#EXTINF:0,Gamersempire
+/http/stream.laut.fm/gamersempire?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Gamersone
+/http/gamersone.stream.laut.fm/gamersone<endpath><force-mp3>
+#EXTINF:0,Gamesboro Radio
+/http/radio.gamesboro.org/listen/gamesboro_radio/radio.mp3<endpath><force-mp3>
+#EXTINF:0,Gaming Gnome
+/http/stream.laut.fm/gaming-gnome<endpath><force-mp3>
+#EXTINF:0,Gamingmusic
+/http/stream.laut.fm/gamingmusic?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Hunter.FM Gamer
+/http/live.hunter.fm/gamer_high?origin=/smash_high<endpath><force-mp3>
+#EXTINF:0,Leongamingfm
+/http/stream.laut.fm/leongamingfm?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Neckar Gaming
+/http/neckar-gaming.stream.laut.fm/neckar-gaming<endpath><force-mp3>
+#EXTINF:0,Nexsusgamingfm
+/http/stream.laut.fm/nexsusgamingfm?ref=radiode<endpath><force-mp3>
+#EXTINF:0,NoLife Radio
+/http/listen.nolife-radio.com/stream<endpath><force-mp3>
+#EXTINF:0,Rainwave OC ReMix
+/http/relay.rainwave.cc/ocremix.mp3<endpath><force-mp3>
+#EXTINF:0,Overgaming
+/http/stream.laut.fm/overgaming?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Privategaming Original
+/http/stream.laut.fm/privategaming-original?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Radio Gamespoint
+/http/radio-gamespoint.stream.laut.fm/radio-gamespoint<endpath><force-mp3>
+#EXTINF:0,Radio PARALAX Chiptune
+/http/onlineradiobox.com/json/de/paralax/play?platform=web<endpath><force-mp3>
+#EXTINF:0,Retro PC Game Music
+/http/onlineradiobox.com/json/jp/retropcgamemusicradio/play?platform=web<endpath><force-mp3>

@@ -1,0 +1,42 @@
+#EXTINF:0,007
+/http/stream.laut.fm/007?ref=radiode<endpath><force-mp3>
+#EXTINF:0,1.FM Costa Del Mar
+/http/strmreg.1.fm/costadelmarchillout_mobile_mp3<endpath><force-mp3>
+#EXTINF:0,APOSTLE AMOAKO RADIO
+/http/stream.zeno.fm/yhmmrzjsmpuuv<endpath><force-mp3>
+#EXTINF:0,Chillharmonie
+/http/chillharmonie.stream.laut.fm/chillharmonie<endpath><force-mp3>
+#EXTINF:0,Cinemix
+/http/kathy.torontocast.com:1825/stream<endpath><force-mp3>
+#EXTINF:0,Crooner Radio Movies
+/http/croonerradio_movies.ice.infomaniak.ch/croonerradio-movies-midfi.mp3<endpath><force-mp3>
+#EXTINF:0,er/postmalone
+/http/nl4.mystreaming.net/er/postmalone/icecast.audio<endpath><force-mp3>
+#EXTINF:0,Explorers Emporium Radio
+/http/www.radioking.com/play/explorers-emporium-radio<endpath><force-mp3>
+#EXTINF:0,FFH SOUNDTRACK
+/http/streams.ffh.de/ffhchannels/mp3/hqsoundtrack.mp3?amsparams=playerid:RTFFHRadioDE<endpath><force-mp3>
+#EXTINF:0,Not All Is Lost Radio
+/http/das-edge11-live365-dal03.cdnstream.com/a16204<endpath><force-mp3>
+#EXTINF:0,Radio Novosti 1
+/http/novosti.radiostreaming.rs/novosti_1<endpath><force-mp3>
+#EXTINF:0,Radio Phantasia
+/http/stream.laut.fm/radio-phantasia?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Radio Postreros Tiempos 93.5 FM
+/http/ny.mysonicserver.com/8018/stream<endpath><force-mp3>
+#EXTINF:0,Radio Rivendell
+/http/play.radiorivendell.com/radio/8000/radio.mp3<endpath><force-mp3>
+#EXTINF:0,Radio Vida Boston
+/http/stream.radio.co/sebe037fbb/listen<endpath><force-mp3>
+#EXTINF:0,Scifi Horror Filmmusik
+/http/stream.laut.fm/scifi-horror-filmmusik?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Soundtrack
+/http/stream.laut.fm/soundtrack?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Soundtracks FM
+/http/stream.laut.fm/soundtracksfm?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Spectrum Costa Blanca & Costa Calida
+/http/eu8.fastcast4u.com/proxy/spectrumcbn2?mp=/1<endpath><force-mp3>
+#EXTINF:0,Tonfuchsfamilie
+/http/stream.laut.fm/tonfuchsfamilie?ref=radiode<endpath><force-mp3>
+#EXTINF:0,WaveRadio Boston
+/http/streaming.live365.com/a06194<endpath><force-mp3>

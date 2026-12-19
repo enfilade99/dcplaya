@@ -1,0 +1,86 @@
+#EXTINF:0,1.FM Hot Country
+/http/strmreg.1.fm/acountry_mobile_mp3<endpath><force-mp3>
+#EXTINF:0,181.FM 80s Country
+/http/listen.181fm.com/181-80scountry_128k.mp3<endpath><force-mp3>
+#EXTINF:0,181.FM 90s Country
+/http/listen.181fm.com/181-90scountry_128k.mp3<endpath><force-mp3>
+#EXTINF:0,181.FM Highway 181
+/http/listen.181fm.com/181-highway_128k.mp3<endpath><force-mp3>
+#EXTINF:0,181.FM Real Country
+/http/listen.181fm.com/181-realcountry_128k.mp3<endpath><force-mp3>
+#EXTINF:0,ABSOLUTELY AMERICANA
+/http/das-edge13-live365-dal02.cdnstream.com/a72925<endpath><force-mp3>
+#EXTINF:0,ALLZIC COUNTRY 22
+/http/allzic32.ice.infomaniak.ch/allzic32<endpath><force-mp3>
+#EXTINF:0,Americana Boogie Radio
+/http/playerservices.streamtheworld.com/api/livestream-redirect/SAM07AAC204_SC<endpath><force-mp3>
+#EXTINF:0,Back to Back Irish traditional and folk
+/http/ceol.fm:8000/live<endpath><force-mp3>
+#EXTINF:0,BigR - Country Gold
+/http/bigrradio.cdnstream1.com/5195_128<endpath><force-mp3>
+#EXTINF:0,Boot Liquor: Americana roots music for C
+/http/ice2.somafm.com/bootliquor-128-mp3<endpath><force-mp3>
+#EXTINF:0,Brown Country Entertainment Radio
+/http/das-edge12-live365-dal02.cdnstream.com/a01849<endpath><force-mp3>
+#EXTINF:0,Clubnubid
+/http/stream.laut.fm/clubnubid?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Cobys Country
+/http/das-edge17-live365-dal02.cdnstream.com/a13311<endpath><force-mp3>
+#EXTINF:0,COUNTRY - IndieRadioFM.com
+/http/listen.openstream.co/3932/audio<endpath><force-mp3>
+#EXTINF:0,Country Radio Switzerland
+/http/countryradioswitzerland.ice.infomaniak.ch/crs-128.mp3<endpath><force-mp3>
+#EXTINF:0,Country Station
+/http/stream.laut.fm/country-station?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Countrymusic
+/http/countrymusic.stream.laut.fm/countrymusic<endpath><force-mp3>
+#EXTINF:0,Danko Radio
+/http/mr-stream.connectmedia.hu/4748/mr7.mp3<endpath><force-mp3>
+#EXTINF:0,Dirt Radio - Country
+/http/das-edge15-live365-dal02.cdnstream.com/a60393<endpath><force-mp3>
+#EXTINF:0,Folkalley 128mp3
+/http/freshgrass.streamguys1.com/folkalley-128mp3<endpath><force-mp3>
+#EXTINF:0,Foxgiganten
+/http/stream.laut.fm/foxgiganten?ref=radiode<endpath><force-mp3>
+#EXTINF:0,Gaslight Square Bluegrass
+/http/stream.zeno.fm/74k513pf6f0uv<endpath><force-mp3>
+#EXTINF:0,GOLDEN COUNTRY SONGS
+/http/listen.openstream.co/4634/audio<endpath><force-mp3>
+#EXTINF:0,GotRadio - Bluegrass
+/http/pureplay.cdnstream1.com/6000_128.mp3<endpath><force-mp3>
+#EXTINF:0,GotRadio - Classic Country
+/http/pureplay.cdnstream1.com/6048_128.mp3<endpath><force-mp3>
+#EXTINF:0,GotRadio - Folk Lore
+/http/pureplay.cdnstream1.com/6001_128.mp3<endpath><force-mp3>
+#EXTINF:0,GotRadio - Today's Country
+/http/pureplay.cdnstream1.com/6029_128.mp3<endpath><force-mp3>
+#EXTINF:0,Ircountry
+/http/das-edge12-live365-dal02.cdnstream.com/a59491<endpath><force-mp3>
+#EXTINF:0,Irish 128mp3
+/http/freshgrass.streamguys1.com/irish-128mp3<endpath><force-mp3>
+#EXTINF:0,IRISH PUB RADIO
+/http/solid24.streamupsolutions.com/proxy/vbkiacud?mp=/live<endpath><force-mp3>
+#EXTINF:0,KCMBFM
+/http/playerservices.streamtheworld.com/api/livestream-redirect/KCMBFM.mp3<endpath><force-mp3>
+#EXTINF:0,Nachtfalter
+/http/nachtfalter.stream.laut.fm/nachtfalter<endpath><force-mp3>
+#EXTINF:0,Palomino Country Radio
+/http/das-edge16-live365-dal02.cdnstream.com/a12009<endpath><force-mp3>
+#EXTINF:0,Radio PCM
+/http/radiopcm.stream.laut.fm/radiopcm?<endpath><force-mp3>
+#EXTINF:0,RadioFolkperu - En vivo
+/http/stream.zeno.fm/baxwy8zv3gruv<endpath><force-mp3>
+#EXTINF:0,SimLiveRadio
+/http/simliveradio.stream.laut.fm/simliveradio<endpath><force-mp3>
+#EXTINF:0,The New 1037
+/http/playerservices.streamtheworld.com/api/livestream-redirect/WSOCFM.mp3<endpath><force-mp3>
+#EXTINF:0,VINCY INTERNET RADIO 2
+/http/usa17.fastcast4u.com/proxy/cipbur00?mp=%2F1<endpath><force-mp3>
+#EXTINF:0,WDVX
+/http/wdvx.streamguys1.com/live<endpath><force-mp3>
+#EXTINF:0,WJVO Loud & Proud Country
+/http/das-edge14-live365-dal02.cdnstream.com/a74674<endpath><force-mp3>
+#EXTINF:0,WRCW Radio 2 Home Of The Old Time Wester
+/http/das-edge17-live365-dal02.cdnstream.com/a75141<endpath><force-mp3>
+#EXTINF:0,WSM-AM (MP3)
+/http/stream01048.westreamradio.com/wsm-am-mp3<endpath><force-mp3>
