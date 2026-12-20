@@ -1147,7 +1147,6 @@ function radio_menu_build(r, id, arg)
       local vol = playa_volume and playa_volume()
       vol = (type(vol) == "number"
 	     and format("%d%%", floor(vol * 100 + 0.5))) or "?"
-      tinsert(it, { name = "Network settings", val = net, act = "net" })
       tinsert(it, { name = "Background", val = r.bg or "Original",
 		 sub = "bg" })
       tinsert(it, { name = "Visualizer", val = r.vis_name or "off",
@@ -1157,6 +1156,9 @@ function radio_menu_build(r, id, arg)
 		 val = radio_vmu_names[vcur + 1] or "Bars", sub = "vmuvis" })
       tinsert(it, { name = "Volume", val = "< " .. vol .. " >",
 		 act = "vol" })
+      tinsert(it, { name = "Network settings", val = net, act = "net" })
+      tinsert(it, { name = "More ...", sub = "more" })
+   elseif id == "more" then
       if dash_menu_items then
 	 tinsert(it, { name = "Connection test", act = "dashtest" })
 	 tinsert(it, { name = "Dashboard", sub = "dash" })
@@ -1249,7 +1251,7 @@ end
 
 radio_menu_titles = {
    root = "MENU", bg = "BACKGROUND", vis = "VISUALIZER", vmu = "MEMORY CARD",
-   vmuvis = "VMU SCREEN", plugins = "PLUGINS",
+   vmuvis = "VMU SCREEN", plugins = "PLUGINS", more = "MORE",
    plugtype = "PLUGINS", kbd = "KEYBOARD ON SCREEN",
    chathue = "NAME COLOUR IN THE CHAT", dash = "DASHBOARD",
 }
