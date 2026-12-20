@@ -662,7 +662,10 @@ end
 -- ----------------------------------------------------------------------
 radio_motion_names = { "Off", "Drift", "Pulse to the beat", "Drift + pulse" }
 
+radio_motion_enabled = nil	-- off for now : back with the new KOS
+
 function radio_motion(r, frametime)
+   if not radio_motion_enabled then return end
    if not background or not background.dl then return end
    local m = r.motion or 1
    local still = (m == 0) or r.bg_pending or not background.tex
@@ -796,8 +799,6 @@ function radio_settings(r)
    return {
       { name = "Background : " .. (r.bg or "Original"), kind = "setting",
 	 id = "bg" },
-      { name = "Background motion : " .. radio_motion_names[(r.motion or 1) + 1],
-	 kind = "setting", id = "motion" },
       { name = "Visualizer : " .. (r.vis_name or "off"), kind = "setting",
 	 id = "vis" },
       { name = "Volume : " .. vol, kind = "setting", id = "vol" },
@@ -805,7 +806,7 @@ function radio_settings(r)
       { name = "Help", kind = "setting", id = "help" },
       { name = "About dcplaya", kind = "setting", id = "about" },
       { name = "Classic dcplaya menus", kind = "setting", id = "classic" };
-      n = 8
+      n = 7
    }
 end
 
@@ -1149,8 +1150,6 @@ function radio_menu_build(r, id, arg)
       tinsert(it, { name = "Network settings", val = net, act = "net" })
       tinsert(it, { name = "Background", val = r.bg or "Original",
 		 sub = "bg" })
-      tinsert(it, { name = "Background motion",
-		 val = radio_motion_names[(r.motion or 1) + 1], sub = "motion" })
       tinsert(it, { name = "Visualizer", val = r.vis_name or "off",
 		 sub = "vis" })
       local vcur = (vmu_set_visual and vmu_set_visual(-1)) or 2
@@ -2561,15 +2560,15 @@ function radio_handle(r, evt)
    if r.mode == "browse" and r.sec == 1 and r.find then
       local q0 = r.find.q
       local used
-      if r.chat and r.chat.osk_on and rchat_osk_key then
-	 used = rchat_osk_key(r, key)
-      elseif key >= 32 and key < 127 and key ~= 96 then
+      if key >= 32 and key < 127 and key ~= 96 then
 	 if strlen(r.find.q) < 30 then r.find.q = r.find.q .. strchar(key) end
 	 used = 1
       elseif key == KBD_BACKSPACE then
 	 local n = strlen(r.find.q)
 	 r.find.q = (n > 0 and strsub(r.find.q, 1, n-1)) or ""
 	 used = 1
+      elseif r.chat and r.chat.osk_on and rchat_osk_key then
+	 used = rchat_osk_key(r, key)
       end
       if r.find and r.find.q ~= q0 then
 	 radio_find_update(r)
