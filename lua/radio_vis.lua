@@ -347,24 +347,82 @@ function rv_blocks(v, dl)
    end
 end
 
+-- a smooth line through the bands
+function rv_line(v, dl)
+   local n = v.n
+   local steps = 4
+   local seg = 600 / ((n - 1) * steps)
+   local i, k
+   local x = 20
+   for i = 1, n - 1 do
+      local l0, l1 = v.lv[i], v.lv[i+1]
+      for k = 0, steps - 1 do
+	 local f = k / steps
+	 -- smoothstep between the two bands
+	 local s = f * f * (3 - 2 * f)
+	 local l = l0 + (l1 - l0) * s
+	 local y = 420 - l * 300
+	 local a, r, g, b = rv_hue(0.55 + (x / 640) * 0.4, 1)
+	 rv_box(dl, x, y - 7, seg + 1, 14, 0.18, r, g, b)
+	 rv_box(dl, x, y - 2, seg + 1, 4, 1, r, g, b)
+	 rv_grad(dl, x, y + 2, seg + 1, 420 - y, 0.22, r, g, b, 0, r, g, b)
+	 x = x + seg
+      end
+   end
+end
+
+-- rings that start in the middle on each beat and grow outwards
+rv_circle_n = 40
+rv_cs, rv_sn = {}, {}
+function rv_ring_tables()
+   local i
+   for i = 1, rv_circle_n do
+      local d = (i - 1) * 360 / rv_circle_n
+      rv_cs[i], rv_sn[i] = cos(d), sin(d)
+   end
+end
+rv_ring_tables()
+
+function rv_beat_rings(v, dl, dt)
+   v.br = v.br or {}
+   local br = v.br
+   -- a beat : the bass jumps well above its recent average
+   local bass = (v.lv[1] + v.lv[2] + v.lv[3]) / 3
+   v.bavg = (v.bavg or 0) * 0.92 + bass * 0.08
+   v.bwait = (v.bwait or 0) - (dt or 0.016)
+   if bass > v.bavg * 1.25 + 0.06 and v.bwait <= 0 and getn(br) < 6 then
+      tinsert(br, { r = 20, a = 0.95, h = v.t * 0.07 })
+      v.bwait = 0.18
+   end
+   local i = 1
+   while i <= getn(br) do
+      local g = br[i]
+      g.r = g.r + 260 * (dt or 0.016)
+      g.a = g.a - 0.55 * (dt or 0.016)
+      if g.a <= 0 or g.r > 420 then
+	 tremove(br, i)
+      else
+	 local a, r, gg, b = rv_hue(g.h, g.a)
+	 local k
+	 for k = 1, rv_circle_n do
+	    rv_box(dl, 320 + rv_cs[k] * g.r - 2, 240 + rv_sn[k] * g.r * 0.85 - 2,
+		   4, 4, a, r, gg, b)
+	 end
+	 i = i + 1
+      end
+   end
+   -- a soft core that breathes with the music
+   local c = 10 + v.loud * 40
+   rv_box(dl, 320 - c, 240 - c * 0.85, c * 2, c * 1.7, 0.25 + v.loud * 0.4, 1, 1, 1)
+end
+
 radio_vis_list = {
-   { name = "Bars",            fn = rv_bars,       n = 24 },
-   { name = "Bars and peaks",  fn = rv_bars_peaks, n = 24 },
-   { name = "Hi-fi lights",    fn = rv_led,        n = 16 },
-   { name = "Mirror",          fn = rv_mirror,     n = 28 },
-   { name = "From the middle", fn = rv_center,     n = 20 },
-   { name = "Scope",           fn = rv_scope,      n = 8, pcm = 64 },
-   { name = "Wave",            fn = rv_wave,       n = 8, pcm = 80 },
-   { name = "Meters",          fn = rv_vu,         n = 16 },
-   { name = "Orbit",           fn = rv_orbit,      n = 24 },
-   { name = "Rings",           fn = rv_rings,      n = 7 },
-   { name = "Skyline",         fn = rv_skyline,    n = 16 },
-   { name = "Stars",           fn = rv_stars,      n = 8 },
-   { name = "Tiles",           fn = rv_tiles,      n = 12 },
-   { name = "Dots",            fn = rv_dots,       n = 24 },
-   { name = "Edges",           fn = rv_edges,      n = 32 },
-   { name = "Blocks",          fn = rv_blocks,     n = 12 };
-   n = 16
+   { name = "Classic bars",    fn = rv_bars_peaks, n = 24 },
+   { name = "Mirror bars",     fn = rv_mirror,     n = 28 },
+   { name = "Oscilloscope",    fn = rv_scope,      n = 8, pcm = 96 },
+   { name = "Spectrum line",   fn = rv_line,       n = 24 },
+   { name = "Beat rings",      fn = rv_beat_rings, n = 12 },
+   { name = "Top and bottom",  fn = rv_edges,      n = 32 };
 }
 
 -- ----------------------------------------------------------------------
@@ -373,8 +431,8 @@ radio_vis_list = {
 
 function radio_vis_create(z)
    local v = {
-      front = dl_new_list(24576, 0),
-      back = dl_new_list(24576, 0),
+      front = dl_new_list(65536, 0),
+      back = dl_new_list(65536, 0),
       lv = {}, pk = {}, t = 0, loud = 0, top = 1, frame = 0,
    }
    dl_set_trans(v.front, mat_trans(0, 0, z))
@@ -386,7 +444,7 @@ end
 function radio_vis_set(v, k)
    local def = k and radio_vis_list[k]
    v.def = def
-   v.stars, v.hist = nil, nil
+   v.stars, v.hist, v.br = nil, nil, nil
    if not def then
       dl_set_active2(v.front, v.back, 0)
       return
@@ -407,10 +465,9 @@ function radio_vis_update(v, frametime)
    local def = v.def
    if not def or not fft_bands then return end
    v.t = v.t + frametime
-   -- every other frame is plenty, and leaves time for the music
-   v.frame = v.frame + 1
-   if mod(v.frame, 2) == 1 then return end
-   local dt = frametime * 2
+   -- every frame : drawing every other frame made the bars jerky
+   local dt = frametime
+   if dt > 0.05 then dt = 0.05 end
 
    local raw, loud = fft_bands(def.n)
    if type(raw) ~= "table" then return end
@@ -428,8 +485,14 @@ function radio_vis_update(v, frametime)
    for i = 1, n do
       local l = sqrt(raw[i] / v.top)
       if l > 1 then l = 1 end
-      local old = v.lv[i] - 1.6 * dt
-      if l < old then l = old end
+      -- rise fast but not in one jump, fall slowly
+      local cur = v.lv[i]
+      if l > cur then
+	 l = cur + (l - cur) * min(1, 22 * dt)
+      else
+	 local old = cur - 1.6 * dt
+	 if l < old then l = old end
+      end
       if l < 0 then l = 0 end
       v.lv[i] = l
       local p = v.pk[i] - 0.35 * dt
@@ -443,7 +506,7 @@ function radio_vis_update(v, frametime)
    end
 
    dl_clear(v.back)
-   def.fn(v, v.back)
+   def.fn(v, v.back, dt)
    dl_set_active2(v.back, v.front, 1)
    v.back, v.front = v.front, v.back
 end
