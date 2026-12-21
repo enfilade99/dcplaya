@@ -8,7 +8,7 @@
 --- file keeps the conversations and draws them. The music keeps playing,
 --- and a note pops up when someone says your name while the chat is shut.
 
-rchat_cfg_filename = "/ram/dcplaya/configs/chat.cfg"
+rchat_cfg_filename = "/ram/dcpsave/chat.cfg"
 rchat_max_lines = 150
 rchat_row_h = 18
 rchat_kos_every = 12 -- seconds between two KosNet reads, view open

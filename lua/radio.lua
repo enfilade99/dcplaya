@@ -22,7 +22,10 @@ dolib("radio_chat") -- IRC #dc99 and KosNet chat
 dolib("radio_dash") -- home dashboard, L/R panels, Online screen
 dolib("radio_wx") -- weather : home screen corner and its own screen
 
-radio_cfg_filename = "/ram/dcplaya/configs/radio.cfg"
+-- Only our small settings go to the VMU (the whole /ram/dcplaya was too big
+-- and the save came back unreadable).
+if mkdir then mkdir("/ram/dcpsave") end
+radio_cfg_filename = "/ram/dcpsave/radio.cfg"
 radio_list_filename = home .. "../extra/radio.m3u"
 radio_max_slots = 5
 radio_rows = 12
@@ -255,19 +258,52 @@ function radio_vmu_read()
 	 local d = dir[i]
 	 local nm = (type(d) == "table" and d.name) or d
 	 if type(nm) == "string" then
+	    -- any file on the card whose name starts with "dcplaya", any case
+	    local l = dirlist and dirlist("-n", "/vmu/" .. nm)
+	    if type(l) == "table" then
+	       local k
+	       for k = 1, (l.n or 0) do
+		  local e = l[k]
+		  local en = (type(e) == "table" and e.name) or e
+		  if type(en) == "string" and strfind(strlower(en), "^dcplaya") then
+		     tinsert(try, "/vmu/" .. nm .. "/" .. en)
+		  end
+	       end
+	    end
 	    tinsert(try, "/vmu/" .. nm .. "/dcplaya")
-	    tinsert(try, "/vmu/" .. nm .. "/DCPLAYA")
 	 end
       end
    end
    local k
    for k = 1, getn(try) do
-      if vmu_load_file(try[k], "/ram/dcplaya") then
+      if vmu_load_file(try[k], "/ram/dcpsave") then
 	 if vmu_set_file then vmu_set_file(try[k]) end
 	 return 1
       end
    end
    r_vmu_tried = getn(try)
+   -- DIAGNOSTIC (test 40) : what is really on the card, and what the reader says
+   local info = ""
+   if type(dir) == "table" and dir.n and dir.n > 0 then
+      local d = dir[1]
+      local nm = (type(d) == "table" and d.name) or d
+      local l = dirlist and dirlist("-n", "/vmu/" .. tostring(nm))
+      if type(l) == "table" then
+	 local i
+	 for i = 1, (l.n or 0) do
+	    local e = l[i]
+	    local en = tostring((type(e) == "table" and e.name) or e)
+	    if strfind(strlower(en), "dcp") then
+	       info = info .. " [" .. en .. " " .. tostring(type(e) == "table" and floor(e.size or 0)) .. "]"
+	    end
+	 end
+      end
+      if vmu_file_load and vmu_file_stat then
+	 local h = vmu_file_load(try[getn(try)] or "", "/ram/dcpsave")
+	 info = info .. " load:" .. tostring(h and vmu_file_stat(h))
+      end
+   end
+   r_vmu_info = format("%d tried,%s", getn(try), info)
 end
 
 function radio_vmu_write()
@@ -285,7 +321,7 @@ function radio_vmu_write()
       if type(nm) ~= "string" then radio_vmu_say("VMU save : memory card not readable") return end
       f = "/vmu/" .. nm .. "/dcplaya"
    end
-   if vmu_save_file(f, "/ram/dcplaya") then
+   if vmu_save_file(f, "/ram/dcpsave") then
       if vmu_set_file then vmu_set_file(f) end
       radio_vmu_say("Saved to VMU")
       return 1
@@ -1420,7 +1456,8 @@ function radio_menu_do(r, dir)
 	 if r.bg and radio_ask_background then radio_ask_background(r, r.bg) end
 	 radio_vmu_say("Loaded from VMU")
       else
-	 radio_vmu_say(format("No DCPlaya save found (looked in %d places)", r_vmu_tried or 0))
+	 radio_vmu_say(format("No save loaded : %s", r_vmu_info or "?"))
+	 if radio_app then radio_app.toast_t = 15 end
       end
       r.dirty = 1
    elseif act == "vmusave" then

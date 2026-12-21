@@ -12,7 +12,7 @@
 --- The numbers come from the server's plain-text feed (?s=online), read
 --- quietly in the background : nothing waits for it, nothing pops up.
 
-dash_cfg_filename = "/ram/dcplaya/configs/dash.cfg"
+dash_cfg_filename = "/ram/dcpsave/dash.cfg"
 dash_every_home = 60    -- seconds between two reads, home screen
 dash_every_online = 20  -- the Online screen is open
 dash_max_notes = 12
