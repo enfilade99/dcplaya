@@ -233,7 +233,7 @@ function radio_save_cfg(r, ramonly)
    write(file, "} }\n")
    closefile(file)
    r.fav_changed = nil
-   if not ramonly then radio_vmu_write() end
+   -- (written to the VMU only with "Save to VMU" in the menu)
 end
 
 function radio_vmu_say(m)
@@ -242,14 +242,32 @@ end
 
 -- read the DCPlaya save from the first VMU that has one (no dialogs)
 function radio_vmu_read()
-   if not vmu_load_file or not vmu_find_files then return end
-   local f = vmu_find_files()
-   if type(f) ~= "table" or not f[1] then return end
-   local path = "/vmu/" .. f[1].path .. "/" .. f[1].name
-   if vmu_load_file(path, "/ram/dcplaya") then
-      if vmu_set_file then vmu_set_file(path) end
-      return 1
+   if not vmu_load_file then return end
+   -- every place a save can be : the one used this session, then
+   -- "dcplaya" on each memory card (the name we save under)
+   local try = { n = 0 }
+   local f = vmu_file and vmu_file()
+   if f then tinsert(try, f) end
+   local dir = vmu_list and vmu_list()
+   if type(dir) == "table" and dir.n then
+      local i
+      for i = 1, dir.n do
+	 local d = dir[i]
+	 local nm = (type(d) == "table" and d.name) or d
+	 if type(nm) == "string" then
+	    tinsert(try, "/vmu/" .. nm .. "/dcplaya")
+	    tinsert(try, "/vmu/" .. nm .. "/DCPLAYA")
+	 end
+      end
    end
+   local k
+   for k = 1, getn(try) do
+      if vmu_load_file(try[k], "/ram/dcplaya") then
+	 if vmu_set_file then vmu_set_file(try[k]) end
+	 return 1
+      end
+   end
+   r_vmu_tried = getn(try)
 end
 
 function radio_vmu_write()
@@ -1402,7 +1420,7 @@ function radio_menu_do(r, dir)
 	 if r.bg and radio_ask_background then radio_ask_background(r, r.bg) end
 	 radio_vmu_say("Loaded from VMU")
       else
-	 radio_vmu_say("No DCPlaya save found on the VMU")
+	 radio_vmu_say(format("No DCPlaya save found (looked in %d places)", r_vmu_tried or 0))
       end
       r.dirty = 1
    elseif act == "vmusave" then
