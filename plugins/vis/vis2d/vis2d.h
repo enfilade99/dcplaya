@@ -32,6 +32,7 @@
 
 #define VIS2D_MAX_BANDS 64
 #define VIS2D_MAX_PCM   256
+#define VIS2D_DEG2RAD   0.01745329252f
 
 /* ---------------------------------------------------------------------- */
 /* Audio analysis state (matches lua/radio_vis.lua)                       */
@@ -107,12 +108,24 @@ static inline void vis2d_grad_v(float x, float y, float w, float h,
     PFX##_opaque, PFX##_render                                            \
   };
 
-/* Linked list of all 6 drivers inside vis2d.lez */
+/* Linked list of all 18 drivers inside vis2d.lez */
 extern vis_driver_t vis2d_classic_driver;
 extern vis_driver_t vis2d_mirror_driver;
 extern vis_driver_t vis2d_scope_driver;
 extern vis_driver_t vis2d_line_driver;
 extern vis_driver_t vis2d_rings_driver;
 extern vis_driver_t vis2d_edges_driver;
+extern vis_driver_t vis2d_bars_driver;
+extern vis_driver_t vis2d_led_driver;
+extern vis_driver_t vis2d_center_driver;
+extern vis_driver_t vis2d_wave_driver;
+extern vis_driver_t vis2d_meters_driver;
+extern vis_driver_t vis2d_orbit_driver;
+extern vis_driver_t vis2d_rect_rings_driver;
+extern vis_driver_t vis2d_skyline_driver;
+extern vis_driver_t vis2d_stars_driver;
+extern vis_driver_t vis2d_tiles_driver;
+extern vis_driver_t vis2d_dots_driver;
+extern vis_driver_t vis2d_blocks_driver;
 
 #endif /* _VIS2D_H_ */

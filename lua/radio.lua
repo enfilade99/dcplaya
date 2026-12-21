@@ -1063,14 +1063,35 @@ function radio_visuals()
    end
    local dl = get_driver_lists and get_driver_lists()
    -- (the lists are not plain tables : read n and the entries directly)
+   local plug = { n = 0 }
    if type(dl) == "table" and dl.vis and dl.vis.n then
       for i = 1, dl.vis.n do
 	 local d = dl.vis[i]
-	 if d and d.name then tinsert(v, { name = d.name }) end
+	 if d and d.name then tinsert(plug, { name = d.name }) end
       end
+   end
+   -- the 2D ones first, most useful first, then the 3D ones as loaded
+   local k, j
+   for k = 1, getn(radio_vis_order) do
+      for j = 1, getn(plug) do
+	 if plug[j] and plug[j].name == radio_vis_order[k] then
+	    tinsert(v, plug[j])
+	    plug[j] = nil
+	 end
+      end
+   end
+   for j = 1, plug.n do
+      if plug[j] then tinsert(v, plug[j]) end
    end
    return v
 end
+
+radio_vis_order = {
+   "Classic bars", "Mirror bars", "Spectrum line", "Oscilloscope",
+   "Top and bottom", "Beat rings", "Bars", "From the middle", "Wave",
+   "Hi-fi lights", "Skyline", "Rings", "Orbit", "Stars", "Meters",
+   "Dots", "Tiles", "Blocks",
+}
 
 -- k : place in radio_visuals(), 0 for none
 function radio_apply_visual(r, k)

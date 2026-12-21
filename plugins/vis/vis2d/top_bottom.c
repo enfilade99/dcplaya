@@ -72,5 +72,5 @@ static int tb_render(void)
   return 0;
 }
 
-VIS2D_DRIVER(vis2d_edges_driver, 0,
+VIS2D_DRIVER(vis2d_edges_driver, &vis2d_bars_driver,
              "Top and bottom", "Mirrored bars along the top and bottom edges", tb)
