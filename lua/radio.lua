@@ -222,7 +222,7 @@ function radio_save_cfg(r, ramonly)
    local vmu = 2
    if vmu_set_visual then vmu = vmu_set_visual(-1) or 2 end
    write(file, format("radio_cfg = { bg=%q, vis=%q, bar=%d, vmu=%d, motion=%d, fav = {\n",
-		      r.bg or "Original", r.vis_name or "off",
+		      r.bg or "Original", r.boot_vis_name or r.vis_name or "off",
 		      (r.bar_off and 0) or 1, vmu, r.motion or 1))
    local i
    for i = 1, getn(r.fav) do
@@ -233,8 +233,23 @@ function radio_save_cfg(r, ramonly)
    write(file, "} }\n")
    closefile(file)
    r.fav_changed = nil
-   if vmu_save and not ramonly then
-      vmu_save(nil, 1)
+   if not ramonly then radio_vmu_write() end
+end
+
+function radio_vmu_write()
+   if vmu_save_file then
+      -- save quietly : the old save dialogs do not show over this screen
+      local f = vmu_file and vmu_file()
+      if not f and vmu_list then
+	 local dir = vmu_list()
+	 if type(dir) == "table" and dir.n and dir.n > 0
+	    and type(dir[1]) == "table" and dir[1].name then
+	    f = "/vmu/" .. dir[1].name .. "/dcplaya"
+	 end
+      end
+      if f and vmu_save_file(f, "/ram/dcplaya") and vmu_set_file then
+	 vmu_set_file(f)
+      end
    end
 end
 
@@ -1124,6 +1139,7 @@ function radio_next_visual(r, d)
    if k > n then k = 0 end
    if k < 0 then k = n end
    r.vis_dir = d
+   r.boot_vis_k, r.boot_vis_name = nil, nil
    r.vis_tries = (r.vis_tries or 0) + 1
    radio_apply_visual(r, k)
    r.toast, r.toast_t = "Visualizer : " .. r.vis_name, 2
@@ -1300,7 +1316,7 @@ function radio_menu_close(r)
    if r.fav_changed then
       radio_save_cfg(r)
    elseif r.dash and r.dash.changed and vmu_save then
-      vmu_save(nil, 1)
+      radio_vmu_write()
    end
    if r.dash then r.dash.changed = nil end
 end
@@ -2394,6 +2410,14 @@ function radio_update(r, frametime)
    end
    if not r.shown then return end
 
+   if r.boot_vis_k then
+      r.boot_vis_t = r.boot_vis_t - frametime
+      if net_connected or r.boot_vis_t <= 0 then
+	 local k = r.boot_vis_k
+	 r.boot_vis_k, r.boot_vis_name = nil, nil
+	 radio_apply_visual(r, k)
+      end
+   end
    if r.vis then radio_vis_update(r.vis, frametime) end
    if r.bg_pending then
       r.bg_wait = r.bg_wait - 1
@@ -2720,7 +2744,17 @@ function radio_create(owner)
       if r.vis_saved and v[i].name == r.vis_saved then k = i end
    end
    if r.vis_saved == "off" then k = 0 end
-   radio_apply_visual(r, k)
+   -- while the network connects, show the spinning "pulse" planet
+   local pk
+   for i = 1, getn(v) do
+      if strlower(v[i].name) == "pulse" then pk = i end
+   end
+   if pk and not net_connected then
+      radio_apply_visual(r, pk)
+      r.boot_vis_k, r.boot_vis_name, r.boot_vis_t = k, (v[k] and v[k].name) or "off", 45
+   else
+      radio_apply_visual(r, k)
+   end
    evt_app_insert_first(owner, r)
    return r
 end

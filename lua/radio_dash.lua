@@ -106,7 +106,7 @@ function dash_save(r, tovmu)
    end
    write(file, "} }\n")
    closefile(file)
-   if tovmu and vmu_save then vmu_save(nil, 1) end
+   if tovmu and radio_vmu_write then radio_vmu_write() end
 end
 
 -- a station or file was started : first in "recently played"

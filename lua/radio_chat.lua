@@ -100,7 +100,7 @@ function rchat_save(ch)
 		      cf.host, cf.nick, cf.pass, cf.hue, cf.ts, cf.sys,
 		      cf.ignore, cf.token, cf.kname))
    closefile(file)
-   if vmu_save then vmu_save(nil, 1) end
+   if radio_vmu_write then radio_vmu_write() end
 end
 
 -- what chat.c wants
