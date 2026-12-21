@@ -1,8 +1,8 @@
 --- @file     radio_vis.lua
 --- @date     2026/11/16
---- @brief    DC99 visualizers, written in Lua and drawn behind the player
----           screen. They read the music with fft_bands() and fft_pcm()
----           (display plugin).
+--- @brief    Remaining 12 DCPlaya 2D visualizers in Lua (the 6 main ones
+---           are now in the native C plugin vis2d.lez for full speed).
+---           They read the music with fft_bands() and fft_pcm().
 ---
 --- To add one : write a function f(v, dl) that draws into dl using
 --- v.lv[i] (level of band i, 0..1), v.pk[i] (falling peak), v.loud (0..1),
@@ -66,21 +66,6 @@ function rv_bars_draw(v, dl, peaks)
 end
 
 function rv_bars(v, dl) rv_bars_draw(v, dl) end
-function rv_bars_peaks(v, dl) rv_bars_draw(v, dl, 1) end
-
-function rv_mirror(v, dl)
-   local n = v.n
-   local w = 560 / n
-   local i
-   for i = 1, n do
-      local l = v.lv[i]
-      local h = 2 + l * 170
-      local x = 40 + (i-1) * w
-      local a, r, g, b = rv_hue(i / n * 0.8, 0.9)
-      rv_grad(dl, x, 240 - h, w - 3, h, 0.25, r, g, b, a, r, g, b)
-      rv_grad(dl, x, 240, w - 3, h, a, r, g, b, 0.25, r, g, b)
-   end
-end
 
 function rv_led(v, dl)
    local n = v.n
@@ -118,20 +103,6 @@ function rv_center(v, dl)
       local d = (i-1) * w
       rv_grad(dl, 320 + d, 440 - h, w - 2, h, a, r, g, b, 0.3, r, g, b)
       rv_grad(dl, 320 - d - w, 440 - h, w - 2, h, a, r, g, b, 0.3, r, g, b)
-   end
-end
-
-function rv_scope(v, dl)
-   local s = v.pcm
-   if not s then return end
-   local n = getn(s)
-   local w = 640 / n
-   local i
-   rv_box(dl, 0, 239, 640, 2, 0.35, 0.2, 1, 0.4)
-   for i = 1, n do
-      local y = 240 + s[i] * 190
-      rv_box(dl, (i-1) * w, y - 6, w, 12, 0.25, 0.2, 1, 0.4)
-      rv_box(dl, (i-1) * w, y - 2, w, 4, 1, 0.6, 1, 0.7)
    end
 end
 
@@ -319,18 +290,6 @@ function rv_dots(v, dl)
    end
 end
 
-function rv_edges(v, dl)
-   local n = v.n
-   local w = 640 / n
-   local i
-   for i = 1, n do
-      local h = 3 + v.lv[i] * 110
-      local a, r, g, b = rv_hue(0.5 + i / n * 0.3, 0.85)
-      rv_grad(dl, (i-1) * w, 0, w - 2, h, a, r, g, b, 0.1, r, g, b)
-      rv_grad(dl, 640 - i * w, 480 - h, w - 2, h, 0.1, r, g, b, a, r, g, b)
-   end
-end
-
 function rv_blocks(v, dl)
    -- three big blocks : low, middle and high notes
    local n = v.n
@@ -348,82 +307,7 @@ function rv_blocks(v, dl)
    end
 end
 
--- a smooth line through the bands
-function rv_line(v, dl)
-   local n = v.n
-   local steps = 4
-   local seg = 600 / ((n - 1) * steps)
-   local i, k
-   local x = 20
-   for i = 1, n - 1 do
-      local l0, l1 = v.lv[i], v.lv[i+1]
-      for k = 0, steps - 1 do
-	 local f = k / steps
-	 -- smoothstep between the two bands
-	 local s = f * f * (3 - 2 * f)
-	 local l = l0 + (l1 - l0) * s
-	 local y = 420 - l * 300
-	 local a, r, g, b = rv_hue(0.55 + (x / 640) * 0.4, 1)
-	 rv_box(dl, x, y - 7, seg + 1, 14, 0.18, r, g, b)
-	 rv_box(dl, x, y - 2, seg + 1, 4, 1, r, g, b)
-	 rv_grad(dl, x, y + 2, seg + 1, 420 - y, 0.22, r, g, b, 0, r, g, b)
-	 x = x + seg
-      end
-   end
-end
-
--- rings that start in the middle on each beat and grow outwards
-rv_circle_n = 40
-rv_cs, rv_sn = {}, {}
-function rv_ring_tables()
-   local i
-   for i = 1, rv_circle_n do
-      local d = (i - 1) * 360 / rv_circle_n
-      rv_cs[i], rv_sn[i] = cos(d), sin(d)
-   end
-end
-rv_ring_tables()
-
-function rv_beat_rings(v, dl, dt)
-   v.br = v.br or {}
-   local br = v.br
-   -- a beat : the bass jumps well above its recent average
-   local bass = (v.lv[1] + v.lv[2] + v.lv[3]) / 3
-   v.bavg = (v.bavg or 0) * 0.92 + bass * 0.08
-   v.bwait = (v.bwait or 0) - (dt or 0.016)
-   if bass > v.bavg * 1.25 + 0.06 and v.bwait <= 0 and getn(br) < 6 then
-      tinsert(br, { r = 20, a = 0.95, h = v.t * 0.07 })
-      v.bwait = 0.18
-   end
-   local i = 1
-   while i <= getn(br) do
-      local g = br[i]
-      g.r = g.r + 260 * (dt or 0.016)
-      g.a = g.a - 0.55 * (dt or 0.016)
-      if g.a <= 0 or g.r > 420 then
-	 tremove(br, i)
-      else
-	 local a, r, gg, b = rv_hue(g.h, g.a)
-	 local k
-	 for k = 1, rv_circle_n do
-	    rv_box(dl, 320 + rv_cs[k] * g.r - 2, 240 + rv_sn[k] * g.r * 0.85 - 2,
-		   4, 4, a, r, gg, b)
-	 end
-	 i = i + 1
-      end
-   end
-   -- a soft core that breathes with the music
-   local c = 10 + v.loud * 40
-   rv_box(dl, 320 - c, 240 - c * 0.85, c * 2, c * 1.7, 0.25 + v.loud * 0.4, 1, 1, 1)
-end
-
 radio_vis_list = {
-   { name = "Classic bars",    fn = rv_bars_peaks, n = 24 },
-   { name = "Mirror bars",     fn = rv_mirror,     n = 28 },
-   { name = "Oscilloscope",    fn = rv_scope,      n = 8, pcm = 96 },
-   { name = "Spectrum line",   fn = rv_line,       n = 24 },
-   { name = "Beat rings",      fn = rv_beat_rings, n = 12 },
-   { name = "Top and bottom",  fn = rv_edges,      n = 32 },
    { name = "Bars",            fn = rv_bars,       n = 24 },
    { name = "Hi-fi lights",    fn = rv_led,        n = 16 },
    { name = "From the middle", fn = rv_center,     n = 20 },
@@ -457,7 +341,7 @@ end
 function radio_vis_set(v, k)
    local def = k and radio_vis_list[k]
    v.def = def
-   v.stars, v.hist, v.br = nil, nil, nil
+   v.stars, v.hist = nil, nil
    if not def then
       dl_set_active2(v.front, v.back, 0)
       return
