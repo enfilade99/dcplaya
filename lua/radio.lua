@@ -240,6 +240,18 @@ function radio_vmu_say(m)
    if radio_app and radio_toast then radio_toast(radio_app, m) end
 end
 
+-- read the DCPlaya save from the first VMU that has one (no dialogs)
+function radio_vmu_read()
+   if not vmu_load_file or not vmu_find_files then return end
+   local f = vmu_find_files()
+   if type(f) ~= "table" or not f[1] then return end
+   local path = "/vmu/" .. f[1].path .. "/" .. f[1].name
+   if vmu_load_file(path, "/ram/dcplaya") then
+      if vmu_set_file then vmu_set_file(path) end
+      return 1
+   end
+end
+
 function radio_vmu_write()
    -- save quietly : the old save dialogs do not show over this screen
    if not vmu_save_file then radio_vmu_say("VMU save : not available") return end
@@ -1204,9 +1216,10 @@ function radio_menu_build(r, id, arg)
       tinsert(it, { name = "Volume", val = "< " .. vol .. " >",
 		 act = "vol" })
       tinsert(it, { name = "Network settings", val = net, act = "net" })
+      tinsert(it, { name = "Save to VMU", act = "vmusave" })
+      tinsert(it, { name = "Load from VMU", act = "vmuread" })
       tinsert(it, { name = "More ...", sub = "more" })
    elseif id == "more" then
-      tinsert(it, { name = "Save to VMU", act = "vmusave" })
       if dash_menu_items then
 	 tinsert(it, { name = "Connection test", act = "dashtest" })
 	 tinsert(it, { name = "Dashboard", sub = "dash" })
@@ -1382,6 +1395,16 @@ function radio_menu_do(r, dir)
       if net_connect_dialog then radio_dialog(r, net_connect_dialog) end
    elseif act == "setbg" then
       radio_ask_background(r, item.arg)
+   elseif act == "vmuread" then
+      r.menu = nil
+      if radio_vmu_read() then
+	 radio_load_cfg(r)
+	 if r.bg and radio_ask_background then radio_ask_background(r, r.bg) end
+	 radio_vmu_say("Loaded from VMU")
+      else
+	 radio_vmu_say("No DCPlaya save found on the VMU")
+      end
+      r.dirty = 1
    elseif act == "vmusave" then
       r.menu = nil
       radio_save_cfg(r, 1)
@@ -2739,6 +2762,10 @@ function radio_create(owner)
       r.st = radio_load_list(radio_list_filename)
    end
    r.st_folders, r.st_genre, r.gstack, r.find = nil, nil, nil, nil
+   if not radio_vmu_loaded then
+      radio_vmu_loaded = 1
+      radio_vmu_read()
+   end
    radio_load_cfg(r)
    if rchat_init then rchat_init(r) end
    if dash_init then dash_init(r) end

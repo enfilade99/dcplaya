@@ -98,6 +98,9 @@ if __RELEASE then
       end
    end
 
+   -- the spinning "pulse" planet while the network connects
+   if set_visual then set_visual("pulse") end
+
    -- Really start dcplaya applications now !
    dolib("background")
 
