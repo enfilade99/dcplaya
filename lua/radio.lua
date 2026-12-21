@@ -236,21 +236,31 @@ function radio_save_cfg(r, ramonly)
    if not ramonly then radio_vmu_write() end
 end
 
+function radio_vmu_say(m)
+   if radio_app and radio_toast then radio_toast(radio_app, m) end
+end
+
 function radio_vmu_write()
-   if vmu_save_file then
-      -- save quietly : the old save dialogs do not show over this screen
-      local f = vmu_file and vmu_file()
-      if not f and vmu_list then
-	 local dir = vmu_list()
-	 if type(dir) == "table" and dir.n and dir.n > 0
-	    and type(dir[1]) == "table" and dir[1].name then
-	    f = "/vmu/" .. dir[1].name .. "/dcplaya"
-	 end
+   -- save quietly : the old save dialogs do not show over this screen
+   if not vmu_save_file then radio_vmu_say("VMU save : not available") return end
+   local f = vmu_file and vmu_file()
+   if not f then
+      local dir = vmu_list and vmu_list()
+      if type(dir) ~= "table" or not dir.n or dir.n < 1 then
+	 radio_vmu_say("VMU save : no memory card found")
+	 return
       end
-      if f and vmu_save_file(f, "/ram/dcplaya") and vmu_set_file then
-	 vmu_set_file(f)
-      end
+      local d1 = dir[1]
+      local nm = (type(d1) == "table" and d1.name) or d1
+      if type(nm) ~= "string" then radio_vmu_say("VMU save : memory card not readable") return end
+      f = "/vmu/" .. nm .. "/dcplaya"
    end
+   if vmu_save_file(f, "/ram/dcplaya") then
+      if vmu_set_file then vmu_set_file(f) end
+      radio_vmu_say("Saved to VMU")
+      return 1
+   end
+   radio_vmu_say("VMU save failed : " .. f)
 end
 
 function radio_find_url(list, url)
@@ -1196,6 +1206,7 @@ function radio_menu_build(r, id, arg)
       tinsert(it, { name = "Network settings", val = net, act = "net" })
       tinsert(it, { name = "More ...", sub = "more" })
    elseif id == "more" then
+      tinsert(it, { name = "Save to VMU", act = "vmusave" })
       if dash_menu_items then
 	 tinsert(it, { name = "Connection test", act = "dashtest" })
 	 tinsert(it, { name = "Dashboard", sub = "dash" })
@@ -1371,6 +1382,10 @@ function radio_menu_do(r, dir)
       if net_connect_dialog then radio_dialog(r, net_connect_dialog) end
    elseif act == "setbg" then
       radio_ask_background(r, item.arg)
+   elseif act == "vmusave" then
+      r.menu = nil
+      radio_save_cfg(r, 1)
+      radio_vmu_write()
    elseif act == "setmotion" then
       r.motion = item.arg
       r.fav_changed = 1

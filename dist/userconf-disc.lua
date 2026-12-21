@@ -73,8 +73,9 @@ if __RELEASE then
 	 plug_ffmpeg, plug_ogg, plug_cdda, plug_sd,
 	 -- DC99: the visualizers
 	 plug_obj, plug_fftvlr, plug_hyperpipe, plug_lpo, plug_fime,
-	 home.."plugins/vis/dc99vis/dc99vis.lez",
-	 home.."plugins/vis/vis2d/vis2d.lez"
+	 home.."plugins/vis/vis2d/vis2d.lez",
+	 -- loaded last so its "pulse" planet is the first visual at start-up
+	 home.."plugins/vis/dc99vis/dc99vis.lez"
       }
    end
 
