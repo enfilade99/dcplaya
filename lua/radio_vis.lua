@@ -223,13 +223,14 @@ function rv_rings(v, dl)
    end
 end
 
-function rv_skyline(v, dl)
+function rv_skyline(v, dl, dt)
    local n = v.n
    local rows = 6
    local i, k
    -- remember the last pictures of the levels
    v.hist = v.hist or { n = 0 }
-   v.hacc = (v.hacc or 0) + 1
+   -- same speed as before, now that we draw every frame
+   v.hacc = (v.hacc or 0) + (dt or 0.033) * 30
    if v.hacc >= 3 then
       v.hacc = 0
       local row = {}
@@ -252,7 +253,7 @@ function rv_skyline(v, dl)
    end
 end
 
-function rv_stars(v, dl)
+function rv_stars(v, dl, dt)
    local count = 44
    local i
    if not v.stars then
@@ -265,7 +266,7 @@ function rv_stars(v, dl)
    local push = 1.5 + v.loud * 14
    for i = 1, count do
       local s = v.stars[i]
-      s.d = s.d + s.sp * push
+      s.d = s.d + s.sp * push * (dt or 0.033) * 30
       if s.d > 420 then
 	 s.d = 8 + random() * 30
 	 s.ang = random() * 360
@@ -422,7 +423,19 @@ radio_vis_list = {
    { name = "Oscilloscope",    fn = rv_scope,      n = 8, pcm = 96 },
    { name = "Spectrum line",   fn = rv_line,       n = 24 },
    { name = "Beat rings",      fn = rv_beat_rings, n = 12 },
-   { name = "Top and bottom",  fn = rv_edges,      n = 32 };
+   { name = "Top and bottom",  fn = rv_edges,      n = 32 },
+   { name = "Bars",            fn = rv_bars,       n = 24 },
+   { name = "Hi-fi lights",    fn = rv_led,        n = 16 },
+   { name = "From the middle", fn = rv_center,     n = 20 },
+   { name = "Wave",            fn = rv_wave,       n = 8, pcm = 80 },
+   { name = "Meters",          fn = rv_vu,         n = 16 },
+   { name = "Orbit",           fn = rv_orbit,      n = 24 },
+   { name = "Rings",           fn = rv_rings,      n = 7 },
+   { name = "Skyline",         fn = rv_skyline,    n = 16 },
+   { name = "Stars",           fn = rv_stars,      n = 8 },
+   { name = "Tiles",           fn = rv_tiles,      n = 12 },
+   { name = "Dots",            fn = rv_dots,       n = 24 },
+   { name = "Blocks",          fn = rv_blocks,     n = 12 };
 }
 
 -- ----------------------------------------------------------------------
