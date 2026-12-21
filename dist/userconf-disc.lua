@@ -135,7 +135,7 @@ if __RELEASE then
       local drlist = get_driver_lists()
       if type(drlist) == "table" and drlist.vis and drlist.vis.n > 0 then
 	 -- We add some visual driver, set a random one.
-	 vis_name = drlist.vis[random(drlist.vis.n)].name
+	 vis_name = "pulse" -- DC99: always start on the pulse planet
 	 if vis_name then
 	    print("Setting visual " .. vis_name)
 	    set_visual(vis_name)
